@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 620" width="1160" height="620" font-family="Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#d8d2c8" opacity="0.65" />
+    </pattern>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1160" height="620" rx="18" fill="#f7f5f2" stroke="#dfd8ce" stroke-width="1.5" />
+  <rect x="12" y="12" width="1136" height="596" rx="12" fill="url(#dot-grid)" />
+
+  <!-- Header -->
+  <text x="40" y="50" font-size="22" font-weight="700" fill="#18181b">Vork Space 协同工作区架构图</text>
+  <text x="40" y="74" font-size="13" fill="#52525b">Local-First 本地优先 · Vue 3 + vork-ui + Tiptap + Yjs · 后端复用 Vork Server SpaceModule（Fastify + Drizzle + PostgreSQL）</text>
+  <line x1="40" y1="92" x2="1120" y2="92" stroke="#e5dfd6" stroke-width="1" />
+
+  <!-- Column 1: vork-space Frontend Monorepo -->
+  <rect x="40" y="112" width="440" height="440" rx="14" fill="#ffffff" fill-opacity="0.88" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="60" y="138" font-size="13" font-weight="700" fill="#18181b">vork-space 前端 Monorepo（@vork-stack/*）</text>
+
+  <!-- apps/web -->
+  <rect x="60" y="154" width="400" height="106" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.6" />
+  <rect x="74" y="166" width="84" height="22" rx="6" fill="#f97316" />
+  <text x="116" y="181" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">apps/web</text>
+  <text x="168" y="181" font-size="13" font-weight="700" fill="#18181b">@vork-stack/space-web</text>
+  <text x="74" y="206" font-size="11.5" fill="#52525b">· WorkspaceLayout（VAppShell 十字折叠 + ⌘K 命令面板）</text>
+  <text x="74" y="225" font-size="11.5" fill="#52525b">· WorkspaceSidebar（VTree + VContextMenu 右键管理）</text>
+  <text x="74" y="244" font-size="11.5" fill="#52525b">· DocumentWorkspace / ChannelWorkspace / LoginPage</text>
+
+  <!-- packages/editor -->
+  <rect x="60" y="276" width="192" height="122" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+  <rect x="72" y="288" width="96" height="20" rx="5" fill="#ede9fe" />
+  <text x="120" y="302" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7c3aed">packages/editor</text>
+  <text x="72" y="325" font-size="12" font-weight="600" fill="#18181b">协同富文本层</text>
+  <text x="72" y="344" font-size="11" fill="#52525b">· Tiptap Vue 3 无头内核</text>
+  <text x="72" y="362" font-size="11" fill="#52525b">· EditorBubbleMenu</text>
+  <text x="72" y="380" font-size="11" fill="#52525b">· SlashCommandMenu (/)</text>
+
+  <!-- packages/crdt -->
+  <rect x="268" y="276" width="192" height="122" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+  <rect x="280" y="288" width="88" height="20" rx="5" fill="#e0f2fe" />
+  <text x="324" y="302" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0284c7">packages/crdt</text>
+  <text x="280" y="325" font-size="12" font-weight="600" fill="#18181b">Yjs CRDT 引擎</text>
+  <text x="280" y="344" font-size="11" fill="#52525b">· SpaceYDocSession</text>
+  <text x="280" y="362" font-size="11" fill="#52525b">· Uint8Array ↔ Base64</text>
+  <text x="280" y="380" font-size="11" fill="#52525b">· 本地/远端 Origin 隔离</text>
+
+  <!-- packages/client -->
+  <rect x="60" y="414" width="236" height="122" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+  <rect x="72" y="426" width="94" height="20" rx="5" fill="#d1fae5" />
+  <text x="119" y="440" text-anchor="middle" font-size="10.5" font-weight="600" fill="#059669">packages/client</text>
+  <text x="72" y="463" font-size="12" font-weight="600" fill="#18181b">Local-First 同步引擎</text>
+  <text x="72" y="482" font-size="11" fill="#52525b">· IndexedDB 本地落盘与离线队列</text>
+  <text x="72" y="500" font-size="11" fill="#52525b">· Cursor 增量拉取 + 退避重试</text>
+  <text x="72" y="518" font-size="11" fill="#52525b">· Vork Server HTTP / SSE 传输层</text>
+
+  <!-- packages/core -->
+  <rect x="312" y="414" width="148" height="122" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" />
+  <rect x="324" y="426" width="88" height="20" rx="5" fill="#e2e8f0" />
+  <text x="368" y="440" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">packages/core</text>
+  <text x="324" y="463" font-size="12" font-weight="600" fill="#18181b">共享领域模型</text>
+  <text x="324" y="482" font-size="11" fill="#52525b">· 统一 Node 类型</text>
+  <text x="324" y="500" font-size="11" fill="#52525b">· Zod Schema</text>
+  <text x="324" y="518" font-size="11" fill="#52525b">· 目录树/面包屑</text>
+
+  <!-- Column 2: vork-ui + Sync Protocol -->
+  <rect x="520" y="112" width="260" height="200" rx="14" fill="#ffffff" fill-opacity="0.92" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="540" y="138" font-size="13" font-weight="700" fill="#18181b">vork-ui 组件底座（零依赖）</text>
+  <rect x="540" y="154" width="220" height="66" rx="8" fill="#fff7ed" stroke="#fb923c" stroke-width="1.2" />
+  <text x="552" y="174" font-size="11.5" font-weight="600" fill="#c2410c">本次新增高复用组件</text>
+  <text x="552" y="193" font-size="11" fill="#52525b">VAvatar · VAvatarGroup</text>
+  <text x="552" y="210" font-size="11" fill="#52525b">VBreadcrumb · VContextMenu</text>
+
+  <rect x="540" y="232" width="220" height="64" rx="8" fill="#f9f7f4" stroke="#dfd8ce" stroke-width="1.2" />
+  <text x="552" y="252" font-size="11.5" font-weight="600" fill="#18181b">复用现有 50+ 组件与令牌</text>
+  <text x="552" y="271" font-size="11" fill="#52525b">VAppShell · VTree · VCommandPalette</text>
+  <text x="552" y="287" font-size="11" fill="#52525b">Warm Studio × Obsidian 亮暗双主题</text>
+
+  <!-- Sync Protocol Box -->
+  <rect x="520" y="334" width="260" height="218" rx="14" fill="#ffffff" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="540" y="360" font-size="13" font-weight="700" fill="#0369a1">实时同步协议（/api/v1/space）</text>
+  <text x="540" y="386" font-size="11.5" font-weight="600" fill="#18181b">1. 批量写（POST /mutations）</text>
+  <text x="540" y="404" font-size="11" fill="#52525b">node.* / document.update 幂等落库</text>
+  <text x="540" y="430" font-size="11.5" font-weight="600" fill="#18181b">2. 游标拉（POST /sync）</text>
+  <text x="540" y="448" font-size="11" fill="#52525b">nodeCursor + documentCursor 增量追平</text>
+  <text x="540" y="474" font-size="11.5" font-weight="600" fill="#18181b">3. 实时推（GET /events SSE）</text>
+  <text x="540" y="492" font-size="11" fill="#52525b">sync / awareness / shutdown(1001)</text>
+  <text x="540" y="518" font-size="11.5" font-weight="600" fill="#18181b">4. 在线态（POST /awareness）</text>
+  <text x="540" y="536" font-size="11" fill="#52525b">内存房间广播，不落库零压力</text>
+
+  <!-- Column 3: vork-server Backend -->
+  <rect x="820" y="112" width="300" height="440" rx="14" fill="#ffffff" fill-opacity="0.92" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="840" y="138" font-size="13" font-weight="700" fill="#18181b">vork-server 统一后端（NestJS 12 + Fastify 5）</text>
+
+  <!-- SpaceModule -->
+  <rect x="840" y="154" width="260" height="124" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.6" />
+  <rect x="854" y="166" width="96" height="22" rx="6" fill="#0284c7" />
+  <text x="902" y="181" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">SpaceModule</text>
+  <text x="960" y="181" font-size="12" font-weight="700" fill="#18181b">modules/space/</text>
+  <text x="854" y="207" font-size="11.5" fill="#52525b">· SpaceController（REST + SSE）</text>
+  <text x="854" y="226" font-size="11.5" fill="#52525b">· SpaceService（事务与游标同步）</text>
+  <text x="854" y="245" font-size="11.5" fill="#52525b">· SpaceRealtimeService（优雅下线）</text>
+  <text x="854" y="264" font-size="11.5" fill="#52525b">· 复用 AuthModule / FileModule / AiModule</text>
+
+  <!-- PostgreSQL V13 -->
+  <rect x="840" y="298" width="260" height="238" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+  <rect x="854" y="310" width="114" height="22" rx="6" fill="#059669" />
+  <text x="911" y="325" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff">PostgreSQL V13</text>
+  <text x="978" y="325" font-size="12" font-weight="700" fill="#18181b">Drizzle ORM</text>
+  <text x="854" y="352" font-size="11.5" font-weight="600" fill="#18181b">核心协作表（冷热分离）：</text>
+  <text x="854" y="373" font-size="11" fill="#52525b">· space_workspaces（工作区）</text>
+  <text x="854" y="393" font-size="11" fill="#52525b">· space_workspace_members（成员与色值）</text>
+  <text x="854" y="413" font-size="11" fill="#52525b">· space_nodes（统一节点树）</text>
+  <text x="854" y="433" font-size="11" fill="#52525b">· space_node_updates（节点游标日志）</text>
+  <text x="854" y="453" font-size="11" fill="#52525b">· space_documents（正文快照 1:1）</text>
+  <text x="854" y="473" font-size="11" fill="#52525b">· space_document_updates（Yjs 增量）</text>
+  <text x="854" y="493" font-size="11" fill="#52525b">· space_mutation_receipts（幂等去重）</text>
+  <text x="854" y="518" font-size="10.5" fill="#047857">BIGSERIAL revision 直接充当同步游标</text>
+
+  <!-- Connectors -->
+  <line x1="460" y1="204" x2="518" y2="204" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-accent)" />
+  <line x1="480" y1="472" x2="518" y2="472" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+  <line x1="780" y1="420" x2="818" y2="420" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <line x1="780" y1="220" x2="818" y2="220" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-blue)" />
+  <line x1="970" y1="278" x2="970" y2="296" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+  <line x1="252" y1="336" x2="266" y2="336" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arrow-violet)" />
+
+  <!-- Legend -->
+  <line x1="40" y1="582" x2="68" y2="582" stroke="#f97316" stroke-width="2" stroke-dasharray="5 3" />
+  <text x="76" y="586" font-size="11.5" fill="#52525b">UI 组件与设计令牌依赖</text>
+
+  <line x1="230" y1="582" x2="258" y2="582" stroke="#059669" stroke-width="2" />
+  <text x="266" y="586" font-size="11.5" fill="#52525b">Local-First 本地优先与持久化链路</text>
+
+  <line x1="482" y1="582" x2="510" y2="582" stroke="#0284c7" stroke-width="2" />
+  <text x="518" y="586" font-size="11.5" fill="#52525b">游标增量同步 &amp; SSE 实时通道</text>
+
+  <circle cx="728" cy="582" r="4.5" fill="#7c3aed" />
+  <text x="740" y="586" font-size="11.5" fill="#52525b">Yjs CRDT 无冲突协同编辑</text>
+</svg>

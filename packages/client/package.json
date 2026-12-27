@@ -1,0 +1,19 @@
+{
+  "name": "@vork-stack/space-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vork-stack/space-core": "workspace:*",
+    "@vork-stack/space-crdt": "workspace:*",
+    "axios": "^1.8.4"
+  }
+}

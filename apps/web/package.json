@@ -1,0 +1,41 @@
+{
+  "name": "@vork-stack/space-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5178",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4178",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vork-stack/space-client": "workspace:*",
+    "@vork-stack/space-core": "workspace:*",
+    "@vork-stack/space-crdt": "workspace:*",
+    "@vork-stack/space-editor": "workspace:*",
+    "axios": "^1.8.4",
+    "dompurify": "^3.2.4",
+    "pinia": "^3.0.0",
+    "vork-ui": "file:../../../vork-ui/packages/ui",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "@types/node": "^22.18.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/eslint-config-prettier": "^10.0.0",
+    "@vue/eslint-config-typescript": "^14.0.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^10.0.0",
+    "jiti": "^2.0.0",
+    "sass-embedded": "^1.86.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.7",
+    "vitest": "3.2.7",
+    "vue-tsc": "^3.0.0"
+  }
+}
