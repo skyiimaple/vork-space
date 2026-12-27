@@ -19,7 +19,7 @@
     "axios": "^1.8.4",
     "dompurify": "^3.2.4",
     "pinia": "^3.0.0",
-    "vork-ui": "file:../../../vork-ui/packages/ui",
+    "vork-ui": "^1.1.5",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },

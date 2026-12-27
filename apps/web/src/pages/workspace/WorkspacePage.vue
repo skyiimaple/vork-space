@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { VButton, VCard, VEmptyState, VIcon, VSkeleton } from 'vork-ui';
 import { getDefaultNodeIcon, type INodeRecord } from '@vork-stack/space-core';
 import WorkspaceLayout from '@/layouts/WorkspaceLayout.vue';
+import AiAssistantWorkspace from '@/components/AiAssistantWorkspace.vue';
 import DocumentWorkspace from '@/components/DocumentWorkspace.vue';
 import ChannelWorkspace from '@/components/ChannelWorkspace.vue';
 import { useWorkspaceStore } from '@/store/workspace-store';
 
+const route = useRoute();
+const router = useRouter();
 const workspaceStore = useWorkspaceStore();
+
+function normalizeParam(value: string | string[] | undefined): string | null {
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  return null;
+}
 
 const spaceChildren = computed<INodeRecord[]>(() => {
   const current = workspaceStore.activeNode;
@@ -17,8 +26,57 @@ const spaceChildren = computed<INodeRecord[]>(() => {
   );
 });
 
+watch(
+  () =>
+    [
+      workspaceStore.initializing,
+      workspaceStore.activeWorkspaceId,
+      workspaceStore.activeNodeId,
+    ] as const,
+  ([isInit, wsId, nodeId]) => {
+    if (isInit || !wsId) return;
+    const currentWsParam = normalizeParam(route.params.workspaceId);
+    const currentNodeParam = normalizeParam(route.params.nodeId);
+    if (currentWsParam === wsId && currentNodeParam === nodeId) return;
+
+    const target = {
+      name: 'workspace' as const,
+      params: nodeId ? { workspaceId: wsId, nodeId } : { workspaceId: wsId },
+    };
+
+    // 首次补齐空路径或仅补齐默认节点时用 replace，主动切换工作区/文档时用 push 支持浏览器前进后退
+    if (!currentWsParam || (currentWsParam === wsId && !currentNodeParam)) {
+      void router.replace(target);
+    } else {
+      void router.push(target);
+    }
+  },
+);
+
+watch(
+  () => [normalizeParam(route.params.workspaceId), normalizeParam(route.params.nodeId)] as const,
+  ([routeWsId, routeNodeId]) => {
+    if (workspaceStore.initializing || !routeWsId) return;
+    if (routeWsId !== workspaceStore.activeWorkspaceId) {
+      if (workspaceStore.workspaces.some((w) => w.id === routeWsId)) {
+        void workspaceStore.switchWorkspace(routeWsId, routeNodeId);
+      }
+      return;
+    }
+    if (
+      routeNodeId &&
+      routeNodeId !== workspaceStore.activeNodeId &&
+      workspaceStore.nodes.some((n) => n.id === routeNodeId)
+    ) {
+      workspaceStore.selectNode(routeNodeId);
+    }
+  },
+);
+
 onMounted(() => {
-  void workspaceStore.bootstrap();
+  const initialWsId = normalizeParam(route.params.workspaceId);
+  const initialNodeId = normalizeParam(route.params.nodeId);
+  void workspaceStore.bootstrap(initialWsId, initialNodeId);
 });
 
 onUnmounted(() => {
@@ -33,6 +91,8 @@ onUnmounted(() => {
       <v-skeleton height="18px" width="80%" />
       <v-skeleton height="18px" width="65%" />
     </div>
+
+    <ai-assistant-workspace v-else-if="workspaceStore.activeView === 'ai-assistant'" />
 
     <document-workspace
       v-else-if="workspaceStore.activeNode?.type === 'page'"
@@ -57,7 +117,7 @@ onUnmounted(() => {
             }}
           </p>
         </div>
-        <div class="vs-space-overview__actions">
+        <div v-if="workspaceStore.canEdit" class="vs-space-overview__actions">
           <v-button
             variant="primary"
             size="sm"

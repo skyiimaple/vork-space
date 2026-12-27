@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import { BubbleMenu, Editor, EditorContent } from '@tiptap/vue-3';
 import StarterKit from '@tiptap/starter-kit';
 import Collaboration from '@tiptap/extension-collaboration';
@@ -8,9 +8,21 @@ import Placeholder from '@tiptap/extension-placeholder';
 import Link from '@tiptap/extension-link';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
 import { SpaceYDocSession } from '@vork-stack/space-crdt';
 import EditorBubbleMenu from './EditorBubbleMenu.vue';
 import SlashCommandMenu from './SlashCommandMenu.vue';
+import TableToolbar from './TableToolbar.vue';
+import { VorkContainerExtension } from './extensions/vork-container-extension';
+import {
+  SPACE_PLUGINS_KEY,
+  VorkPluginExtension,
+  type IEditorSpacePlugin,
+} from './extensions/vork-plugin-extension';
+import { VorkWidgetExtension } from './extensions/vork-widget-extension';
 
 export interface ICollaborationUserInfo {
   name: string;
@@ -24,15 +36,22 @@ export interface ICollaborativeEditorProps {
   user?: ICollaborationUserInfo;
   placeholder?: string;
   readonly?: boolean;
+  plugins?: readonly IEditorSpacePlugin[];
 }
 
 const props = withDefaults(defineProps<ICollaborativeEditorProps>(), {
   initialUpdates: () => [],
   initialAwarenessFrames: () => [],
   user: () => ({ name: '协作者', color: '#f97316' }),
-  placeholder: '输入正文，或键入 / 插入标题、待办与代码块…',
+  placeholder: '输入正文，或键入 / 插入表格、标题、待办、插件与 Vork UI 组件…',
   readonly: false,
+  plugins: () => [],
 });
+
+provide(
+  SPACE_PLUGINS_KEY,
+  computed(() => props.plugins),
+);
 
 const emit = defineEmits<{
   'local-update': [
@@ -48,6 +67,8 @@ const slashMenuRef = ref<InstanceType<typeof SlashCommandMenu> | null>(null);
 const slashOpen = ref(false);
 const slashQuery = ref('');
 const slashPos = ref({ top: 0, left: 0 });
+const tableToolbarOpen = ref(false);
+const tableToolbarPos = ref({ top: 0, left: 0 });
 
 let unsubscribeLocal: (() => void) | null = null;
 let unsubscribeAwareness: (() => void) | null = null;
@@ -75,6 +96,8 @@ function destroyEditor(): void {
     unsubscribeAwareness();
     unsubscribeAwareness = null;
   }
+  tableToolbarOpen.value = false;
+  slashOpen.value = false;
   editor.value?.destroy();
   editor.value = null;
   sessionRef.value?.destroy();
@@ -88,7 +111,8 @@ function updateSlashMenuState(ed: Pick<Editor, 'state' | 'view'>): void {
     return;
   }
   const textBefore = $from.parent.textContent.slice(0, $from.parentOffset);
-  const match = /(?:^|\s)\/([a-zA-Z0-9\u4e00-\u9fa5]*)$/.exec(textBefore);
+  // 允许行首或任意非 URL 字符（排除 : 与 /）后直接键入 / 触发命令菜单
+  const match = /(?:^|[^:/])\/([a-zA-Z0-9\u4e00-\u9fa5_-]*)$/.exec(textBefore);
   if (!match) {
     slashOpen.value = false;
     slashQuery.value = '';
@@ -96,11 +120,36 @@ function updateSlashMenuState(ed: Pick<Editor, 'state' | 'view'>): void {
   }
   slashQuery.value = match[1] ?? '';
   const coords = ed.view.coordsAtPos($from.pos);
+  const menuHeight = 368;
+  const menuWidth = 312;
+  const preferBelow = coords.bottom + 8 + menuHeight <= window.innerHeight;
   slashPos.value = {
-    top: Math.min(coords.bottom + 8, window.innerHeight - 330),
-    left: Math.min(coords.left, window.innerWidth - 280),
+    top: preferBelow ? coords.bottom + 8 : Math.max(12, coords.top - menuHeight - 8),
+    left: Math.max(12, Math.min(coords.left, window.innerWidth - menuWidth)),
   };
   slashOpen.value = true;
+}
+
+function updateTableToolbarState(ed: Editor): void {
+  if (!ed.isEditable || !ed.isActive('table')) {
+    tableToolbarOpen.value = false;
+    return;
+  }
+  const { $from } = ed.state.selection;
+  const domAtPos = ed.view.domAtPos($from.pos);
+  const baseNode =
+    domAtPos.node instanceof HTMLElement ? domAtPos.node : domAtPos.node.parentElement;
+  const tableEl = baseNode?.closest('table');
+  if (!tableEl) {
+    tableToolbarOpen.value = false;
+    return;
+  }
+  const rect = tableEl.getBoundingClientRect();
+  tableToolbarPos.value = {
+    top: Math.max(12, rect.top - 42),
+    left: Math.max(12, Math.min(rect.left, window.innerWidth - 520)),
+  };
+  tableToolbarOpen.value = true;
 }
 
 function initEditor(): void {
@@ -146,6 +195,15 @@ function initEditor(): void {
       TaskItem.configure({
         nested: true,
       }),
+      Table.configure({
+        resizable: true,
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
+      VorkWidgetExtension,
+      VorkContainerExtension,
+      VorkPluginExtension,
     ],
     editorProps: {
       attributes: {
@@ -161,9 +219,11 @@ function initEditor(): void {
     },
     onUpdate: ({ editor: ed }) => {
       updateSlashMenuState(ed);
+      updateTableToolbarState(ed as Editor);
     },
     onSelectionUpdate: ({ editor: ed }) => {
       updateSlashMenuState(ed);
+      updateTableToolbarState(ed as Editor);
     },
   });
 
@@ -221,6 +281,10 @@ watch(
   () => props.readonly,
   (isReadonly) => {
     editor.value?.setEditable(!isReadonly);
+    if (isReadonly) {
+      tableToolbarOpen.value = false;
+      slashOpen.value = false;
+    }
   },
 );
 
@@ -239,12 +303,19 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
 
     <editor-content :editor="editor ?? undefined" class="vs-collab-editor__body" />
 
+    <table-toolbar
+      :editor="editor"
+      :open="tableToolbarOpen && !slashOpen"
+      :position="tableToolbarPos"
+    />
+
     <slash-command-menu
       ref="slashMenuRef"
       :editor="editor"
       :open="slashOpen"
       :query="slashQuery"
       :position="slashPos"
+      :plugins="plugins"
       @close="slashOpen = false"
       @create-subpage="emit('create-subpage')"
     />
@@ -255,15 +326,26 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
 .vs-collab-editor {
   position: relative;
   width: 100%;
+  overflow: visible;
+}
+
+.vs-collab-editor__body {
+  overflow: visible;
 }
 
 .vs-collab-editor__body :deep(.vs-prosemirror) {
   min-height: 420px;
+  padding-top: 24px;
   outline: none;
+  overflow: visible;
   font-family: var(--vk-font-sans);
   font-size: 15px;
   line-height: 1.75;
   color: var(--vk-text-primary);
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror p) {
+  margin: 0 0 8px;
 }
 
 .vs-collab-editor__body :deep(.vs-prosemirror p.is-editor-empty:first-child::before) {
@@ -294,13 +376,31 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
   margin: 14px 0 6px;
 }
 
+.vs-collab-editor__body :deep(.vs-prosemirror ul),
+.vs-collab-editor__body :deep(.vs-prosemirror ol) {
+  padding-left: 22px;
+  margin: 6px 0 10px;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror li) {
+  margin: 3px 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror li > p) {
+  margin: 0;
+}
+
 .vs-collab-editor__body :deep(.vs-prosemirror blockquote) {
   margin: 12px 0;
-  padding: 4px 14px;
+  padding: 6px 14px;
   border-left: 3px solid var(--vk-accent);
   background: var(--vk-bg-elevated);
   border-radius: 0 var(--vk-radius-sm) var(--vk-radius-sm) 0;
   color: var(--vk-text-secondary);
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror blockquote p:last-child) {
+  margin-bottom: 0;
 }
 
 .vs-collab-editor__body :deep(.vs-prosemirror pre) {
@@ -327,21 +427,113 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
   background: transparent;
 }
 
+/* 待办清单：复选框与文本同行居中对齐 */
 .vs-collab-editor__body :deep(.vs-prosemirror ul[data-type='taskList']) {
   list-style: none;
-  padding-left: 0;
+  padding-left: 2px;
+  margin: 6px 0 10px;
 }
 
 .vs-collab-editor__body :deep(.vs-prosemirror ul[data-type='taskList'] li) {
   display: flex;
   align-items: flex-start;
   gap: 8px;
+  margin: 4px 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror ul[data-type='taskList'] li > label) {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 1.75em;
+  user-select: none;
+  cursor: pointer;
+}
+
+.vs-collab-editor__body
+  :deep(.vs-prosemirror ul[data-type='taskList'] li > label input[type='checkbox']) {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--vk-accent);
+  cursor: pointer;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror ul[data-type='taskList'] li > div) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror ul[data-type='taskList'] li > div > p) {
+  margin: 0;
+}
+
+.vs-collab-editor__body
+  :deep(.vs-prosemirror ul[data-type='taskList'] li[data-checked='true'] > div) {
+  color: var(--vk-text-muted);
+  text-decoration: line-through;
 }
 
 .vs-collab-editor__body :deep(.vs-prosemirror hr) {
   border: none;
   border-top: 1px solid var(--vk-border);
-  margin: 18px 0;
+  margin: 14px 0;
+}
+
+/* 原生协同表格样式（支持列宽拖拽与多选单元格高亮） */
+.vs-collab-editor__body :deep(.vs-prosemirror .tableWrapper) {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror table) {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--vk-radius-sm);
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror td),
+.vs-collab-editor__body :deep(.vs-prosemirror th) {
+  min-width: 72px;
+  border: 1px solid var(--vk-border);
+  padding: 8px 10px;
+  vertical-align: top;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror th) {
+  font-weight: 600;
+  text-align: left;
+  background: var(--vk-bg-elevated);
+  color: var(--vk-text-primary);
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror td > p),
+.vs-collab-editor__body :deep(.vs-prosemirror th > p) {
+  margin: 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror .selectedCell::after) {
+  z-index: 2;
+  position: absolute;
+  content: '';
+  inset: 0;
+  background: color-mix(in srgb, var(--vk-accent) 14%, transparent);
+  pointer-events: none;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror .column-resize-handle) {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: var(--vk-accent);
+  pointer-events: none;
 }
 
 /* 多人协同远端光标与用户姓名标签 */
@@ -357,8 +549,9 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
 
 .vs-collab-editor__body :deep(.collaboration-cursor__label) {
   position: absolute;
-  top: -1.45em;
+  top: -1.38em;
   left: -2px;
+  z-index: 10;
   font-family: var(--vk-font-sans);
   font-size: 11px;
   font-weight: 600;

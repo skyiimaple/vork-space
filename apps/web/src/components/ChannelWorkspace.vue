@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { VAvatar, VButton, VEmptyState, VIcon, VTextarea } from 'vork-ui';
+import {
+  VAiActionBar,
+  VAiBubble,
+  VAiComposer,
+  VAiMessageList,
+  VAvatar,
+  VEmptyState,
+  VIcon,
+} from 'vork-ui';
 import type { INodeRecord } from '@vork-stack/space-core';
 import { useAuthStore } from '@/store/auth-store';
 import { useWorkspaceStore } from '@/store/workspace-store';
@@ -49,6 +57,23 @@ function getMessageBody(msg: INodeRecord): string {
   return typeof msg.attributes.body === 'string' ? msg.attributes.body : msg.title;
 }
 
+function isAssistantMessage(msg: INodeRecord): boolean {
+  const author = getMessageAuthor(msg);
+  return author === 'Vork 助手' || msg.attributes.isSystem === true;
+}
+
+function isOwnMessage(msg: INodeRecord): boolean {
+  if (isAssistantMessage(msg)) return false;
+  if (auth.user?.id && msg.createdBy === auth.user.id) return true;
+  const selfName = auth.user?.displayName;
+  return Boolean(selfName && getMessageAuthor(msg) === selfName);
+}
+
+function getMessageColor(msg: INodeRecord): string | undefined {
+  const member = workspaceStore.members.find((m) => m.userId === msg.createdBy);
+  return member?.color;
+}
+
 function formatTime(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
@@ -67,40 +92,62 @@ function formatTime(iso: string): string {
       <p class="vs-channel__topic">{{ topic }}</p>
     </header>
 
-    <div class="vs-channel__messages">
+    <v-ai-message-list class="vs-channel__messages" :scroll-trigger="messages.length" :gap="10">
       <v-empty-state
         v-if="messages.length === 0"
         icon="message-square"
         title="暂无讨论消息"
-        description="发送第一条消息，所有变更会优先落盘到本地并自动同步到 Vork Server。"
+        description="发送第一条消息，所有变更会优先落盘到本地并自动云端同步。"
       />
-      <div v-for="msg in messages" :key="msg.id" class="vs-channel__msg">
-        <v-avatar :name="getMessageAuthor(msg)" size="sm" />
-        <div class="vs-channel__msg-body">
-          <div class="vs-channel__msg-meta">
-            <strong>{{ getMessageAuthor(msg) }}</strong>
-            <span>{{ formatTime(msg.createdAt) }}</span>
-          </div>
-          <p class="vs-channel__msg-text">{{ getMessageBody(msg) }}</p>
-        </div>
+      <div
+        v-for="msg in messages"
+        :key="msg.id"
+        class="vs-channel__msg"
+        :class="{ 'vs-channel__msg--member': !isAssistantMessage(msg) }"
+      >
+        <v-ai-bubble
+          :role="isOwnMessage(msg) ? 'user' : 'assistant'"
+          :name="getMessageAuthor(msg)"
+          :avatar-icon="isAssistantMessage(msg) ? 'bot' : undefined"
+          :content="getMessageBody(msg)"
+          :timestamp="formatTime(msg.createdAt)"
+          :align="isOwnMessage(msg) ? 'right' : 'left'"
+        >
+          <template v-if="!isAssistantMessage(msg)" #avatar>
+            <v-avatar
+              :name="getMessageAuthor(msg)"
+              :color="getMessageColor(msg)"
+              :size="32"
+              shape="rounded"
+            />
+          </template>
+          <template #header>
+            <span class="vk-ai-bubble__name">{{ getMessageAuthor(msg) }}</span>
+            <span class="vk-ai-bubble__time">{{ formatTime(msg.createdAt) }}</span>
+            <span class="vs-channel__msg-actions">
+              <v-ai-action-bar
+                :copy-text="getMessageBody(msg)"
+                :show-copy="true"
+                :show-regenerate="false"
+                :show-feedback="false"
+              />
+            </span>
+          </template>
+        </v-ai-bubble>
       </div>
-    </div>
+    </v-ai-message-list>
 
-    <footer class="vs-channel__composer">
-      <v-textarea
+    <footer v-if="workspaceStore.canEdit" class="vs-channel__composer">
+      <v-ai-composer
         v-model="draft"
+        placeholder="输入消息，按 Enter 发送（Shift+Enter 换行），断网不丢消息…"
+        send-label="发送消息"
         :rows="2"
-        placeholder="输入消息，按 ⌘+Enter 或点击发送…"
-        @keydown.meta.enter.prevent="handleSend"
-        @keydown.ctrl.enter.prevent="handleSend"
+        :submit-on-enter="true"
+        @submit="handleSend"
       />
-      <div class="vs-channel__composer-bar">
-        <span>本地优先写入，断网不丢消息</span>
-        <v-button variant="primary" size="sm" :disabled="!draft.trim()" @click="handleSend">
-          发送消息
-        </v-button>
-      </div>
     </footer>
+    <footer v-else class="vs-channel__readonly">当前工作区为仅浏览权限，暂不可发送消息。</footer>
   </section>
 </template>
 
@@ -114,7 +161,7 @@ function formatTime(iso: string): string {
   max-width: 860px;
   margin: 0 auto;
   padding: 20px 24px;
-  gap: 16px;
+  gap: 14px;
 }
 
 .vs-channel__head {
@@ -143,61 +190,53 @@ function formatTime(iso: string): string {
 
 .vs-channel__messages {
   flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  min-height: 0;
+}
+
+.vs-channel__msg--member {
+  :deep(.vk-ai-bubble__avatar) {
+    border: none;
+    background: transparent;
+    padding: 0;
+  }
 }
 
 .vs-channel__msg {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.vs-channel__msg-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.vs-channel__msg-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
-
-  strong {
-    font-size: 13.5px;
-    color: $color-text-primary;
-  }
-
-  span {
-    font-size: 11.5px;
-    color: $color-text-muted;
+  &:hover .vs-channel__msg-actions {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
-.vs-channel__msg-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: $color-text-primary;
-  white-space: pre-wrap;
+.vs-channel__msg-actions {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+
+  :deep(.vk-ai-actions) {
+    gap: 2px;
+  }
+
+  :deep(.vk-ai-actions__btn) {
+    height: 20px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
 }
 
 .vs-channel__composer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid $color-border-subtle;
+  padding-top: 8px;
 }
 
-.vs-channel__composer-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+.vs-channel__readonly {
+  padding: 12px 14px;
+  border-top: 1px solid $color-border-subtle;
+  border-radius: $radius-md;
+  background: $color-bg-elevated;
+  font-size: 12.5px;
   color: $color-text-muted;
+  text-align: center;
 }
 </style>

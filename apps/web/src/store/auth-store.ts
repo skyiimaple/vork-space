@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
-import { fetchCurrentUser, loginVork, type IVorkUser } from '@/api/vork-auth';
+import { fetchCurrentUser, loginVork, registerVork, type IVorkUser } from '@/api/vork-auth';
 import { SPACE_STORAGE_KEYS } from '@/constants/space-constants';
 
 const DEMO_USER: IVorkUser = {
@@ -23,9 +23,7 @@ function readSessionValue(key: string): string | null {
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(readSessionValue(SPACE_STORAGE_KEYS.sessionToken));
   const offlineMode = ref<boolean>(readSessionValue(SPACE_STORAGE_KEYS.offlineMode) === '1');
-  const user = ref<IVorkUser | null>(
-    offlineMode.value ? DEMO_USER : null,
-  );
+  const user = ref<IVorkUser | null>(offlineMode.value ? DEMO_USER : null);
   const loading = ref(false);
 
   const isAuthenticated = computed<boolean>(() => Boolean(token.value) || offlineMode.value);
@@ -47,6 +45,25 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true;
     try {
       const result = await loginVork(username, password);
+      token.value = result.token;
+      user.value = result.user;
+      offlineMode.value = false;
+      sessionStorage.setItem(SPACE_STORAGE_KEYS.sessionToken, result.token);
+      sessionStorage.removeItem(SPACE_STORAGE_KEYS.offlineMode);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function register(input: {
+    username: string;
+    displayName: string;
+    password: string;
+  }): Promise<void> {
+    loading.value = true;
+    try {
+      await registerVork(input);
+      const result = await loginVork(input.username, input.password);
       token.value = result.token;
       user.value = result.user;
       offlineMode.value = false;
@@ -81,6 +98,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     hydrateSession,
     login,
+    register,
     enterOfflineMode,
     logout,
   };

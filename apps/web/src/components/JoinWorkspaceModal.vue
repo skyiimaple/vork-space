@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { VButton, VInput, VModal, useToast } from 'vork-ui';
+import { VButton, VInput, VModal, VSegmented, useToast, type VSegmentedOption } from 'vork-ui';
 import { useAuthStore } from '@/store/auth-store';
 import { useWorkspaceStore } from '@/store/workspace-store';
 
@@ -22,6 +22,10 @@ const workspaceStore = useWorkspaceStore();
 const toast = useToast();
 
 const activeTab = ref<'join' | 'create'>(props.defaultTab);
+const tabOptions: readonly VSegmentedOption[] = [
+  { label: '邀请码加入', value: 'join' },
+  { label: '新建工作区', value: 'create' },
+];
 const inviteCode = ref('');
 const workspaceName = ref('');
 const workspaceDesc = ref('');
@@ -82,27 +86,15 @@ async function handleSubmit(): Promise<void> {
     @update:open="emit('update:open', $event)"
   >
     <div class="vs-join-modal">
-      <div class="vs-join-modal__tabs">
-        <button
-          type="button"
-          class="vs-join-modal__tab"
-          :class="{ 'is-active': activeTab === 'join' }"
-          @click="activeTab = 'join'"
-        >
-          邀请码加入
-        </button>
-        <button
-          type="button"
-          class="vs-join-modal__tab"
-          :class="{ 'is-active': activeTab === 'create' }"
-          @click="activeTab = 'create'"
-        >
-          新建工作区
-        </button>
-      </div>
+      <v-segmented
+        :model-value="activeTab"
+        :options="tabOptions"
+        size="sm"
+        @update:model-value="activeTab = $event === 'create' ? 'create' : 'join'"
+      />
 
       <p v-if="auth.offlineMode" class="vs-join-modal__warn">
-        离线演示模式不支持加入或新建远端工作区，请先登录 Vork Server 账号。
+        离线演示模式不支持加入或新建云端工作区，请先登录账号。
       </p>
       <p v-if="errorMessage" class="vs-join-modal__error">{{ errorMessage }}</p>
 
@@ -137,8 +129,7 @@ async function handleSubmit(): Promise<void> {
         variant="primary"
         :loading="loading"
         :disabled="
-          auth.offlineMode ||
-          (activeTab === 'join' ? !inviteCode.trim() : !workspaceName.trim())
+          auth.offlineMode || (activeTab === 'join' ? !inviteCode.trim() : !workspaceName.trim())
         "
         @click="handleSubmit"
       >

@@ -1,0 +1,770 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#d8d2c8" opacity="0.65" />
+    </pattern>
+    <filter id="card-shadow" x="-8%" y="-12%" width="116%" height="128%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#18181b" flood-opacity="0.06" />
+    </filter>
+    <filter id="glow-green" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#059669" flood-opacity="0.45" />
+    </filter>
+    <filter id="glow-orange" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#f97316" flood-opacity="0.45" />
+    </filter>
+    <filter id="glow-blue" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#0284c7" flood-opacity="0.45" />
+    </filter>
+    <filter id="glow-violet" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#7c3aed" flood-opacity="0.45" />
+    </filter>
+
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+  </defs>
+
+  <style><![CDATA[
+    /* ===== 24s Master Timeline (4 acts × 6s) ===== */
+    .act-1 { animation: showAct1 24s linear infinite; }
+    .act-2 { animation: showAct2 24s linear infinite; }
+    .act-3 { animation: showAct3 24s linear infinite; }
+    .act-4 { animation: showAct4 24s linear infinite; }
+
+    @keyframes showAct1 {
+      0% { opacity: 0; }
+      2% { opacity: 1; }
+      23% { opacity: 1; }
+      25% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+    @keyframes showAct2 {
+      0%, 25% { opacity: 0; }
+      27% { opacity: 1; }
+      48% { opacity: 1; }
+      50% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+    @keyframes showAct3 {
+      0%, 50% { opacity: 0; }
+      52% { opacity: 1; }
+      73% { opacity: 1; }
+      75% { opacity: 0; }
+      100% { opacity: 0; }
+    }
+    @keyframes showAct4 {
+      0%, 75% { opacity: 0; }
+      77% { opacity: 1; }
+      98% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ===== Top Progress Bar ===== */
+    .timeline-bar {
+      transform-origin: 0 0;
+      animation: progressRun 24s linear infinite;
+    }
+    @keyframes progressRun {
+      0%     { transform: scaleX(0);     fill: #059669; }
+      24.9%  { transform: scaleX(0.25);  fill: #059669; }
+      25%    { transform: scaleX(0.25);  fill: #f97316; }
+      49.9%  { transform: scaleX(0.5);   fill: #f97316; }
+      50%    { transform: scaleX(0.5);   fill: #0284c7; }
+      74.9%  { transform: scaleX(0.75);  fill: #0284c7; }
+      75%    { transform: scaleX(0.75);  fill: #7c3aed; }
+      99.5%  { transform: scaleX(1);     fill: #7c3aed; }
+      100%   { transform: scaleX(1);     fill: #7c3aed; }
+    }
+
+    /* ===== Nav Pill Highlights ===== */
+    .pill-1 { animation: pillActive1 24s linear infinite; }
+    .pill-2 { animation: pillActive2 24s linear infinite; }
+    .pill-3 { animation: pillActive3 24s linear infinite; }
+    .pill-4 { animation: pillActive4 24s linear infinite; }
+    @keyframes pillActive1 {
+      0%, 23% { opacity: 1; }
+      25%, 99% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes pillActive2 {
+      0%, 24% { opacity: 0; }
+      26%, 48% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes pillActive3 {
+      0%, 49% { opacity: 0; }
+      51%, 73% { opacity: 1; }
+      75%, 100% { opacity: 0; }
+    }
+    @keyframes pillActive4 {
+      0%, 74% { opacity: 0; }
+      76%, 98% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ===== Flowing Dashed Connectors ===== */
+    .flow-dash {
+      stroke-dasharray: 8 6;
+      animation: dashMove 1.1s linear infinite;
+    }
+    .flow-dash-slow {
+      stroke-dasharray: 6 6;
+      animation: dashMove 1.8s linear infinite;
+    }
+    @keyframes dashMove {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ===== Pulse Badge ===== */
+    .pulse-ring {
+      animation: pulseOpacity 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseOpacity {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* ===== ACT 1 PACKETS (0% - 25%) ===== */
+    /* GET /snapshot: Engine A (244,424) -> (357,424) -> (357,232) -> Server (470,232) */
+    .a1-pkt-req {
+      animation: a1Req 24s linear infinite;
+    }
+    @keyframes a1Req {
+      0%, 2% { opacity: 0; transform: translate(244px, 424px); }
+      3% { opacity: 1; transform: translate(244px, 424px); }
+      5% { opacity: 1; transform: translate(357px, 424px); }
+      7.5% { opacity: 1; transform: translate(357px, 232px); }
+      9.5% { opacity: 1; transform: translate(470px, 232px); }
+      10.5%, 100% { opacity: 0; transform: translate(470px, 232px); }
+    }
+    /* Server (598,340) -> DB (598,384) -> back */
+    .a1-pkt-db {
+      animation: a1Db 24s linear infinite;
+    }
+    @keyframes a1Db {
+      0%, 9% { opacity: 0; transform: translate(598px, 340px); }
+      10% { opacity: 1; transform: translate(598px, 340px); }
+      11.5% { opacity: 1; transform: translate(598px, 384px); }
+      13% { opacity: 1; transform: translate(598px, 340px); }
+      13.8%, 100% { opacity: 0; transform: translate(598px, 340px); }
+    }
+    /* Snapshot back: Server (470,274) -> (392,274) -> (392,462) -> Engine A (244,462) */
+    .a1-pkt-resp {
+      animation: a1Resp 24s linear infinite;
+    }
+    @keyframes a1Resp {
+      0%, 12.5% { opacity: 0; transform: translate(470px, 274px); }
+      13.2% { opacity: 1; transform: translate(470px, 274px); }
+      15% { opacity: 1; transform: translate(392px, 274px); }
+      17.2% { opacity: 1; transform: translate(392px, 462px); }
+      19% { opacity: 1; transform: translate(244px, 462px); }
+      20%, 100% { opacity: 0; transform: translate(244px, 462px); }
+    }
+    /* Engine A (150,384) -> Client A (150,340) */
+    .a1-pkt-ui {
+      animation: a1Ui 24s linear infinite;
+    }
+    @keyframes a1Ui {
+      0%, 18.5% { opacity: 0; transform: translate(150px, 384px); }
+      19.2% { opacity: 1; transform: translate(150px, 384px); }
+      21.5% { opacity: 1; transform: translate(150px, 340px); }
+      22.8%, 100% { opacity: 0; transform: translate(150px, 340px); }
+    }
+    /* SSE connect: Engine A (244,506) -> (320,506) -> (320,200) -> Server (470,200) */
+    .a1-pkt-sse {
+      animation: a1Sse 24s linear infinite;
+    }
+    @keyframes a1Sse {
+      0%, 16% { opacity: 0; transform: translate(244px, 506px); }
+      16.8% { opacity: 1; transform: translate(244px, 506px); }
+      18.2% { opacity: 1; transform: translate(320px, 506px); }
+      20.6% { opacity: 1; transform: translate(320px, 200px); }
+      22.5% { opacity: 1; transform: translate(470px, 200px); }
+      23.5%, 100% { opacity: 0; transform: translate(470px, 200px); }
+    }
+    .a1-badge-ui { animation: a1BadgeUi 24s linear infinite; }
+    @keyframes a1BadgeUi {
+      0%, 18.5% { opacity: 0; }
+      19.5%, 23% { opacity: 1; }
+      25%, 100% { opacity: 0; }
+    }
+
+    /* ===== ACT 2 PACKETS (25% - 50%) ===== */
+    /* Client A (150,340) -> Engine A (150,384) */
+    .a2-pkt-opt {
+      animation: a2Opt 24s linear infinite;
+    }
+    @keyframes a2Opt {
+      0%, 26.5% { opacity: 0; transform: translate(150px, 340px); }
+      27.5% { opacity: 1; transform: translate(150px, 340px); }
+      30.5% { opacity: 1; transform: translate(150px, 384px); }
+      32%, 100% { opacity: 0; transform: translate(150px, 384px); }
+    }
+    .a2-badge-opt { animation: a2BadgeOpt 24s linear infinite; }
+    @keyframes a2BadgeOpt {
+      0%, 27% { opacity: 0; }
+      28.5%, 47.5% { opacity: 1; }
+      49.5%, 100% { opacity: 0; }
+    }
+    /* Engine A (244,434) -> (357,434) -> (357,240) -> Server (470,240) */
+    .a2-pkt-mut {
+      animation: a2Mut 24s linear infinite;
+    }
+    @keyframes a2Mut {
+      0%, 31.5% { opacity: 0; transform: translate(244px, 434px); }
+      32.5% { opacity: 1; transform: translate(244px, 434px); }
+      34.5% { opacity: 1; transform: translate(357px, 434px); }
+      37% { opacity: 1; transform: translate(357px, 240px); }
+      39% { opacity: 1; transform: translate(470px, 240px); }
+      40%, 100% { opacity: 0; transform: translate(470px, 240px); }
+    }
+    /* Server (598,340) -> DB (598,384) */
+    .a2-pkt-db {
+      animation: a2Db 24s linear infinite;
+    }
+    @keyframes a2Db {
+      0%, 38.5% { opacity: 0; transform: translate(598px, 340px); }
+      39.5% { opacity: 1; transform: translate(598px, 340px); }
+      42% { opacity: 1; transform: translate(598px, 384px); }
+      43.5%, 100% { opacity: 0; transform: translate(598px, 384px); }
+    }
+    .a2-badge-rev { animation: a2BadgeRev 24s linear infinite; }
+    @keyframes a2BadgeRev {
+      0%, 40.5% { opacity: 0; }
+      42%, 48% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    /* Receipt back: Server (470,286) -> (394,286) -> (394,480) -> Engine A (244,480) */
+    .a2-pkt-ack {
+      animation: a2Ack 24s linear infinite;
+    }
+    @keyframes a2Ack {
+      0%, 41.5% { opacity: 0; transform: translate(470px, 286px); }
+      42.2% { opacity: 1; transform: translate(470px, 286px); }
+      43.8% { opacity: 1; transform: translate(394px, 286px); }
+      46% { opacity: 1; transform: translate(394px, 480px); }
+      47.8% { opacity: 1; transform: translate(244px, 480px); }
+      49%, 100% { opacity: 0; transform: translate(244px, 480px); }
+    }
+
+    /* ===== ACT 3 PACKETS (50% - 75%) ===== */
+    /* DB commit signal -> Server */
+    .a3-pkt-commit {
+      animation: a3Commit 24s linear infinite;
+    }
+    @keyframes a3Commit {
+      0%, 51% { opacity: 0; transform: translate(598px, 384px); }
+      51.8% { opacity: 1; transform: translate(598px, 384px); }
+      53.8% { opacity: 1; transform: translate(598px, 340px); }
+      54.6%, 100% { opacity: 0; transform: translate(598px, 340px); }
+    }
+    /* Server (726,238) -> (839,238) -> (839,304) -> B (952,304) */
+    .a3-pkt-sse {
+      animation: a3Sse 24s linear infinite;
+    }
+    @keyframes a3Sse {
+      0%, 53% { opacity: 0; transform: translate(726px, 238px); }
+      53.8% { opacity: 1; transform: translate(726px, 238px); }
+      55.6% { opacity: 1; transform: translate(839px, 238px); }
+      57% { opacity: 1; transform: translate(839px, 304px); }
+      58.5% { opacity: 1; transform: translate(952px, 304px); }
+      59.5%, 100% { opacity: 0; transform: translate(952px, 304px); }
+    }
+    /* B (952,364) -> (868,364) -> (868,294) -> Server (726,294) */
+    .a3-pkt-pull {
+      animation: a3Pull 24s linear infinite;
+    }
+    @keyframes a3Pull {
+      0%, 58% { opacity: 0; transform: translate(952px, 364px); }
+      58.8% { opacity: 1; transform: translate(952px, 364px); }
+      60.5% { opacity: 1; transform: translate(868px, 364px); }
+      62% { opacity: 1; transform: translate(868px, 294px); }
+      63.8% { opacity: 1; transform: translate(726px, 294px); }
+      64.5%, 100% { opacity: 0; transform: translate(726px, 294px); }
+    }
+    /* Server <-> DB scan */
+    .a3-pkt-scan {
+      animation: a3Scan 24s linear infinite;
+    }
+    @keyframes a3Scan {
+      0%, 63.2% { opacity: 0; transform: translate(566px, 340px); }
+      63.8% { opacity: 1; transform: translate(566px, 340px); }
+      65% { opacity: 1; transform: translate(566px, 384px); }
+      66.2% { opacity: 1; transform: translate(630px, 384px); }
+      67.4% { opacity: 1; transform: translate(630px, 340px); }
+      68.2%, 100% { opacity: 0; transform: translate(630px, 340px); }
+    }
+    /* Server (726,326) -> (810,326) -> (810,424) -> B (952,424) */
+    .a3-pkt-delta {
+      animation: a3Delta 24s linear infinite;
+    }
+    @keyframes a3Delta {
+      0%, 66.5% { opacity: 0; transform: translate(726px, 326px); }
+      67.2% { opacity: 1; transform: translate(726px, 326px); }
+      68.5% { opacity: 1; transform: translate(810px, 326px); }
+      70% { opacity: 1; transform: translate(810px, 424px); }
+      71.8% { opacity: 1; transform: translate(952px, 424px); }
+      73%, 100% { opacity: 0; transform: translate(952px, 424px); }
+    }
+    .a3-badge-lock { animation: a3BadgeLock 24s linear infinite; }
+    @keyframes a3BadgeLock {
+      0%, 69.5% { opacity: 0; }
+      71%, 73.5% { opacity: 1; }
+      75%, 100% { opacity: 0; }
+    }
+
+    /* ===== ACT 4 PACKETS (75% - 100%) ===== */
+    /* Client A (244,250) -> Server (470,250) */
+    .a4-pkt-up {
+      animation: a4Up 24s linear infinite;
+    }
+    @keyframes a4Up {
+      0%, 77% { opacity: 0; transform: translate(244px, 250px); }
+      78% { opacity: 1; transform: translate(244px, 250px); }
+      83.5% { opacity: 1; transform: translate(470px, 250px); }
+      85%, 100% { opacity: 0; transform: translate(470px, 250px); }
+    }
+    /* Server (726,250) -> (839,250) -> (839,344) -> B (952,344) */
+    .a4-pkt-down {
+      animation: a4Down 24s linear infinite;
+    }
+    @keyframes a4Down {
+      0%, 84% { opacity: 0; transform: translate(726px, 250px); }
+      85% { opacity: 1; transform: translate(726px, 250px); }
+      87.5% { opacity: 1; transform: translate(839px, 250px); }
+      89.5% { opacity: 1; transform: translate(839px, 344px); }
+      91.5% { opacity: 1; transform: translate(952px, 344px); }
+      93%, 100% { opacity: 0; transform: translate(952px, 344px); }
+    }
+    /* Repeat fast ping-pong for feeling of real-time cursor */
+    .a4-pkt-up2 {
+      animation: a4Up2 24s linear infinite;
+    }
+    @keyframes a4Up2 {
+      0%, 86% { opacity: 0; transform: translate(244px, 250px); }
+      86.8% { opacity: 1; transform: translate(244px, 250px); }
+      91% { opacity: 1; transform: translate(470px, 250px); }
+      92%, 100% { opacity: 0; transform: translate(470px, 250px); }
+    }
+    .a4-pkt-down2 {
+      animation: a4Down2 24s linear infinite;
+    }
+    @keyframes a4Down2 {
+      0%, 91% { opacity: 0; transform: translate(726px, 250px); }
+      91.8% { opacity: 1; transform: translate(726px, 250px); }
+      94% { opacity: 1; transform: translate(839px, 250px); }
+      95.5% { opacity: 1; transform: translate(839px, 344px); }
+      97% { opacity: 1; transform: translate(952px, 344px); }
+      98.5%, 100% { opacity: 0; transform: translate(952px, 344px); }
+    }
+    .a4-badge-cursor { animation: a4BadgeCursor 24s linear infinite; }
+    @keyframes a4BadgeCursor {
+      0%, 90.5% { opacity: 0; }
+      92%, 98% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .a4-cursor-blink { animation: cursorMove 2s ease-in-out infinite; }
+    @keyframes cursorMove {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(18px, 0px); }
+    }
+  ]]></style>
+
+  <!-- Canvas Background -->
+  <rect width="1200" height="680" rx="18" fill="#f7f5f2" stroke="#dfd8ce" stroke-width="1.5" />
+  <rect x="12" y="12" width="1176" height="656" rx="12" fill="url(#dot-grid)" />
+
+  <!-- Header -->
+  <text x="36" y="48" font-size="22" font-weight="700" fill="#18181b">Vork Space 数据流与同步机制 · 动态分幕解说</text>
+  <text x="36" y="71" font-size="12.5" fill="#52525b">4 幕循环演示（每幕 6 秒 · 共 24 秒）— 依次拆解冷启动、乐观写、双游标增量同步与 Awareness 内存旁路</text>
+
+  <!-- ==================== Top 4-Act Nav Pills ==================== -->
+  <!-- Base inactive pills -->
+  <g>
+    <rect x="36" y="86" width="270" height="38" rx="10" fill="#ffffff" stroke="#e5dfd6" stroke-width="1.2" />
+    <text x="171" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#71717a">第 1 幕 · 冷启动与断线自愈</text>
+
+    <rect x="322" y="86" width="270" height="38" rx="10" fill="#ffffff" stroke="#e5dfd6" stroke-width="1.2" />
+    <text x="457" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#71717a">第 2 幕 · 乐观写与幂等批提交</text>
+
+    <rect x="608" y="86" width="270" height="38" rx="10" fill="#ffffff" stroke="#e5dfd6" stroke-width="1.2" />
+    <text x="743" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#71717a">第 3 幕 · SSE 与双游标拉取</text>
+
+    <rect x="894" y="86" width="270" height="38" rx="10" fill="#ffffff" stroke="#e5dfd6" stroke-width="1.2" />
+    <text x="1029" y="110" text-anchor="middle" font-size="12" font-weight="600" fill="#71717a">第 4 幕 · Awareness 内存旁路</text>
+  </g>
+
+  <!-- Active pill overlays -->
+  <g class="pill-1">
+    <rect x="36" y="86" width="270" height="38" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+    <circle cx="58" cy="105" r="5" fill="#059669" />
+    <text x="178" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">第 1 幕 · 冷启动与断线自愈</text>
+  </g>
+  <g class="pill-2">
+    <rect x="322" y="86" width="270" height="38" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="2" />
+    <circle cx="344" cy="105" r="5" fill="#f97316" />
+    <text x="464" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">第 2 幕 · 乐观写与幂等批提交</text>
+  </g>
+  <g class="pill-3">
+    <rect x="608" y="86" width="270" height="38" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" />
+    <circle cx="630" cy="105" r="5" fill="#0284c7" />
+    <text x="750" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">第 3 幕 · SSE 与双游标拉取</text>
+  </g>
+  <g class="pill-4">
+    <rect x="894" y="86" width="270" height="38" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+    <circle cx="916" cy="105" r="5" fill="#7c3aed" />
+    <text x="1036" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">第 4 幕 · Awareness 内存旁路</text>
+  </g>
+
+  <!-- Timeline Progress Track -->
+  <g transform="translate(36, 134)">
+    <rect x="0" y="0" width="1128" height="5" rx="2.5" fill="#e5dfd6" />
+    <rect class="timeline-bar" x="0" y="0" width="1128" height="5" rx="2.5" fill="#059669" />
+  </g>
+
+  <!-- ==================== Fixed Stage Backdrop ==================== -->
+  <rect x="36" y="154" width="1128" height="412" rx="14" fill="#ffffff" fill-opacity="0.58" stroke="#e5dfd6" stroke-width="1.2" />
+
+  <!-- Subtle Channel Labels -->
+  <text x="357" y="176" text-anchor="middle" font-size="10.5" fill="#a1a1aa" letter-spacing="0.5">HTTP REST / SSE 通道</text>
+  <text x="839" y="176" text-anchor="middle" font-size="10.5" fill="#a1a1aa" letter-spacing="0.5">SSE 推送 / 双游标拉取通道</text>
+
+  <!-- ==================== 5 Fixed Role Cards (Dimmed Base) ==================== -->
+  <!-- Node 1: Client A -->
+  <g filter="url(#card-shadow)">
+    <rect x="56" y="184" width="188" height="156" rx="12" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+    <rect x="70" y="198" width="70" height="20" rx="5" fill="#f4f4f5" />
+    <text x="105" y="212" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">编辑端 A</text>
+    <text x="70" y="242" font-size="13.5" font-weight="700" fill="#18181b">客户端 A（UI）</text>
+    <text x="70" y="264" font-size="10.5" fill="#52525b">· workspace-store</text>
+    <text x="70" y="282" font-size="10.5" fill="#52525b">· Tiptap + Y.Doc 会话</text>
+    <text x="70" y="300" font-size="10.5" fill="#52525b">· Awareness 光标状态</text>
+    <text x="70" y="320" font-size="10" fill="#71717a">apps/web · editor · crdt</text>
+  </g>
+
+  <!-- Node 2: Local Sync Engine A -->
+  <g filter="url(#card-shadow)">
+    <rect x="56" y="384" width="188" height="156" rx="12" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+    <rect x="70" y="398" width="82" height="20" rx="5" fill="#f4f4f5" />
+    <text x="111" y="412" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">Local-First</text>
+    <text x="70" y="442" font-size="13.5" font-weight="700" fill="#18181b">本地引擎 A</text>
+    <text x="70" y="464" font-size="10.5" fill="#52525b">· SpaceSyncEngine</text>
+    <text x="70" y="482" font-size="10.5" fill="#52525b">· IndexedDB (nodes / docs)</text>
+    <text x="70" y="500" font-size="10.5" fill="#52525b">· mutations 队列 + cursors</text>
+    <text x="70" y="520" font-size="10" fill="#71717a">packages/client</text>
+  </g>
+
+  <!-- Node 3: Vork Server -->
+  <g filter="url(#card-shadow)">
+    <rect x="470" y="184" width="256" height="156" rx="12" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+    <rect x="486" y="198" width="88" height="20" rx="5" fill="#f4f4f5" />
+    <text x="530" y="212" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">服务端中枢</text>
+    <text x="486" y="242" font-size="13.5" font-weight="700" fill="#18181b">Vork Server · SpaceModule</text>
+    <text x="486" y="264" font-size="10.5" fill="#52525b">· SpaceService（幂等事务 / 游标扫描）</text>
+    <text x="486" y="282" font-size="10.5" fill="#52525b">· SpaceRealtimeService（SSE 房间池）</text>
+    <text x="486" y="300" font-size="10.5" fill="#52525b">· 内存缓存最新 awareness / 光标帧</text>
+    <text x="486" y="320" font-size="10" fill="#71717a">REST API + /events 长连接</text>
+  </g>
+
+  <!-- Node 4: PostgreSQL -->
+  <g filter="url(#card-shadow)">
+    <rect x="470" y="384" width="256" height="156" rx="12" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+    <rect x="486" y="398" width="82" height="20" rx="5" fill="#f4f4f5" />
+    <text x="527" y="412" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">持久化层</text>
+    <text x="486" y="442" font-size="13.5" font-weight="700" fill="#18181b">PostgreSQL（冷热分离）</text>
+    <text x="486" y="464" font-size="10.5" fill="#52525b">· space_nodes / _node_updates</text>
+    <text x="486" y="482" font-size="10.5" fill="#52525b">· space_documents / _doc_updates</text>
+    <text x="486" y="500" font-size="10.5" fill="#52525b">· space_mutation_receipts（去重）</text>
+    <text x="486" y="520" font-size="10" fill="#71717a">BIGSERIAL revision 充当同步游标</text>
+  </g>
+
+  <!-- Node 5: Client B -->
+  <g filter="url(#card-shadow)">
+    <rect x="952" y="264" width="192" height="200" rx="12" fill="#ffffff" stroke="#d4d4d8" stroke-width="1.5" />
+    <rect x="966" y="278" width="70" height="20" rx="5" fill="#f4f4f5" />
+    <text x="1001" y="292" text-anchor="middle" font-size="10" font-weight="600" fill="#52525b">协作端 B</text>
+    <text x="966" y="324" font-size="13.5" font-weight="700" fill="#18181b">客户端 B（协作者）</text>
+    <text x="966" y="348" font-size="10.5" fill="#52525b">· SpaceSyncEngine</text>
+    <text x="966" y="368" font-size="10.5" fill="#52525b">· IndexedDB 本地缓存</text>
+    <text x="966" y="388" font-size="10.5" fill="#52525b">· Y.Doc 协同文档合并</text>
+    <text x="966" y="408" font-size="10.5" fill="#52525b">· 远端彩色光标渲染</text>
+    <text x="966" y="438" font-size="10" fill="#71717a">与 A 共享同一工作区房间</text>
+  </g>
+
+  <!-- ==================== ACT 1: Cold Start & Recovery (0s - 6s, Green) ==================== -->
+  <g class="act-1">
+    <!-- Highlight borders -->
+    <rect x="56" y="184" width="188" height="156" rx="12" fill="none" stroke="#059669" stroke-width="2.5" filter="url(#glow-green)" />
+    <rect x="56" y="384" width="188" height="156" rx="12" fill="none" stroke="#059669" stroke-width="2.5" filter="url(#glow-green)" />
+    <rect x="470" y="184" width="256" height="156" rx="12" fill="none" stroke="#059669" stroke-width="2.5" filter="url(#glow-green)" />
+    <rect x="470" y="384" width="256" height="156" rx="12" fill="none" stroke="#059669" stroke-width="2.5" filter="url(#glow-green)" />
+
+    <!-- Animated paths -->
+    <!-- 1. GET /snapshot -->
+    <path class="flow-dash" d="M 244 424 L 357 424 L 357 232 L 468 232" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)" />
+    <rect x="292" y="402" width="110" height="20" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="347" y="416" text-anchor="middle" font-size="10" font-weight="700" fill="#065f46">① GET /snapshot</text>
+
+    <!-- 2. DB query -->
+    <path class="flow-dash" d="M 598 340 L 598 382" fill="none" stroke="#059669" stroke-width="2.4" marker-start="url(#arr-green)" marker-end="url(#arr-green)" />
+    <rect x="606" y="352" width="102" height="20" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="657" y="366" text-anchor="middle" font-size="9.8" font-weight="600" fill="#065f46">② 全量节点 + 游标</text>
+
+    <!-- 3. Snapshot back -->
+    <path class="flow-dash" d="M 470 274 L 392 274 L 392 462 L 246 462" fill="none" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-green)" />
+    <rect x="292" y="468" width="124" height="20" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="354" y="482" text-anchor="middle" font-size="9.8" font-weight="600" fill="#065f46">③ 落盘 nodes + cursors</text>
+
+    <!-- 4. Engine A -> Client A -->
+    <path class="flow-dash" d="M 150 384 L 150 342" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-green)" />
+    <g class="a1-badge-ui">
+      <rect x="78" y="349" width="144" height="24" rx="12" fill="#059669" />
+      <text x="150" y="365" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">④ 渲染目录树 · 首屏秒开</text>
+    </g>
+
+    <!-- 5. SSE connect -->
+    <path class="flow-dash-slow" d="M 244 506 L 320 506 L 320 200 L 468 200" fill="none" stroke="#10b981" stroke-width="2.2" marker-end="url(#arr-green)" />
+    <rect x="284" y="180" width="174" height="20" rx="5" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="371" y="194" text-anchor="middle" font-size="9.8" font-weight="700" fill="#065f46">⑤ 建连 GET /events（SSE）</text>
+
+    <!-- Extra recovery pill -->
+    <rect x="256" y="514" width="202" height="28" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1" />
+    <text x="357" y="532" text-anchor="middle" font-size="9.6" font-weight="600" fill="#047857">积压队列立即 flush · 退避 1.2s→15s</text>
+
+    <!-- Moving packets -->
+    <g class="a1-pkt-req">
+      <circle cx="0" cy="0" r="8" fill="#059669" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a1-pkt-db">
+      <circle cx="0" cy="0" r="7" fill="#059669" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a1-pkt-resp">
+      <rect x="-26" y="-11" width="52" height="22" rx="11" fill="#059669" stroke="#ffffff" stroke-width="2" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">快照</text>
+    </g>
+    <g class="a1-pkt-ui">
+      <circle cx="0" cy="0" r="7" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a1-pkt-sse">
+      <rect x="-22" y="-10" width="44" height="20" rx="10" fill="#047857" stroke="#ffffff" stroke-width="1.8" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#ffffff">SSE</text>
+    </g>
+  </g>
+
+  <!-- ==================== ACT 2: Optimistic Write & Batching (6s - 12s, Orange) ==================== -->
+  <g class="act-2">
+    <!-- Highlight borders -->
+    <rect x="56" y="184" width="188" height="156" rx="12" fill="none" stroke="#f97316" stroke-width="2.5" filter="url(#glow-orange)" />
+    <rect x="56" y="384" width="188" height="156" rx="12" fill="none" stroke="#f97316" stroke-width="2.5" filter="url(#glow-orange)" />
+    <rect x="470" y="184" width="256" height="156" rx="12" fill="none" stroke="#f97316" stroke-width="2.5" filter="url(#glow-orange)" />
+    <rect x="470" y="384" width="256" height="156" rx="12" fill="none" stroke="#f97316" stroke-width="2.5" filter="url(#glow-orange)" />
+
+    <!-- 1. Optimistic Write A -> Engine A -->
+    <path class="flow-dash" d="M 150 340 L 150 382" fill="none" stroke="#f97316" stroke-width="2.6" marker-end="url(#arr-orange)" />
+    <g class="a2-badge-opt">
+      <rect x="66" y="348" width="168" height="24" rx="12" fill="#f97316" />
+      <text x="150" y="364" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">① 0ms 乐观写本地 · 立即上屏</text>
+    </g>
+
+    <!-- 2. POST /mutations batched -->
+    <path class="flow-dash" d="M 244 434 L 357 434 L 357 240 L 468 240" fill="none" stroke="#f97316" stroke-width="2.6" marker-end="url(#arr-orange)" />
+    <rect x="266" y="210" width="190" height="22" rx="5" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2" />
+    <text x="361" y="225" text-anchor="middle" font-size="9.8" font-weight="700" fill="#c2410c">② POST /mutations（180ms / ≤50条）</text>
+
+    <!-- Batch info pill -->
+    <rect x="256" y="396" width="174" height="28" rx="6" fill="#ffedd5" stroke="#fdba74" stroke-width="1" />
+    <text x="343" y="414" text-anchor="middle" font-size="9.8" font-weight="600" fill="#9a3412">每条附唯一 mutationId 幂等键</text>
+
+    <!-- 3. Server -> DB transaction -->
+    <path class="flow-dash" d="M 598 340 L 598 382" fill="none" stroke="#f97316" stroke-width="2.6" marker-end="url(#arr-orange)" />
+    <g class="a2-badge-rev">
+      <rect x="606" y="349" width="120" height="24" rx="12" fill="#ea580c" />
+      <text x="666" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">③ 事务落库 rev=102</text>
+    </g>
+
+    <!-- 4. Receipt back -->
+    <path class="flow-dash" d="M 470 286 L 394 286 L 394 480 L 246 480" fill="none" stroke="#fb923c" stroke-width="2.2" marker-end="url(#arr-orange)" />
+    <rect x="268" y="488" width="184" height="22" rx="5" fill="#fff7ed" stroke="#fdba74" stroke-width="1" />
+    <text x="360" y="503" text-anchor="middle" font-size="9.8" font-weight="600" fill="#c2410c">④ 回执 applied 出队（失败≤10次）</text>
+
+    <!-- Moving packets -->
+    <g class="a2-pkt-opt">
+      <circle cx="0" cy="0" r="8" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a2-pkt-mut">
+      <rect x="-26" y="-11" width="52" height="22" rx="11" fill="#f97316" stroke="#ffffff" stroke-width="2" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">批次×N</text>
+    </g>
+    <g class="a2-pkt-db">
+      <circle cx="0" cy="0" r="8" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a2-pkt-ack">
+      <rect x="-20" y="-10" width="40" height="20" rx="10" fill="#fb923c" stroke="#ffffff" stroke-width="1.8" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#ffffff">ACK</text>
+    </g>
+  </g>
+
+  <!-- ==================== ACT 3: SSE Wake + Dual-Cursor Pull (12s - 18s, Blue) ==================== -->
+  <g class="act-3">
+    <!-- Highlight borders -->
+    <rect x="470" y="184" width="256" height="156" rx="12" fill="none" stroke="#0284c7" stroke-width="2.5" filter="url(#glow-blue)" />
+    <rect x="470" y="384" width="256" height="156" rx="12" fill="none" stroke="#0284c7" stroke-width="2.5" filter="url(#glow-blue)" />
+    <rect x="952" y="264" width="192" height="200" rx="12" fill="none" stroke="#0284c7" stroke-width="2.5" filter="url(#glow-blue)" />
+
+    <!-- 1. SSE: sync wake -->
+    <path class="flow-dash" d="M 726 238 L 839 238 L 839 304 L 950 304" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arr-blue)" />
+    <rect x="742" y="210" width="166" height="22" rx="5" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.2" />
+    <text x="825" y="225" text-anchor="middle" font-size="9.8" font-weight="700" fill="#0369a1">① SSE: sync（仅通知唤醒）</text>
+
+    <!-- 2. B -> Server POST /sync -->
+    <path class="flow-dash" d="M 952 364 L 868 364 L 868 294 L 728 294" fill="none" stroke="#0284c7" stroke-width="2.4" marker-end="url(#arr-blue)" />
+    <rect x="742" y="370" width="194" height="22" rx="5" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1" />
+    <text x="839" y="385" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0369a1">② POST /sync（双游标 · limit=200）</text>
+
+    <!-- 3. DB scan by dual cursors -->
+    <path class="flow-dash" d="M 566 340 L 566 382" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-blue)" />
+    <path class="flow-dash" d="M 630 384 L 630 342" fill="none" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arr-blue)" />
+    <rect x="478" y="352" width="82" height="20" rx="4" fill="#e0f2fe" />
+    <text x="519" y="366" text-anchor="middle" font-size="9.2" font-weight="600" fill="#0369a1">按游标扫描</text>
+    <rect x="638" y="352" width="82" height="20" rx="4" fill="#e0f2fe" />
+    <text x="679" y="366" text-anchor="middle" font-size="9.2" font-weight="600" fill="#0369a1">返回增量集</text>
+
+    <!-- 4. Server -> B delta -->
+    <path class="flow-dash" d="M 726 326 L 810 326 L 810 424 L 950 424" fill="none" stroke="#0284c7" stroke-width="2.6" marker-end="url(#arr-blue)" />
+    <rect x="742" y="432" width="194" height="22" rx="5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
+    <text x="839" y="447" text-anchor="middle" font-size="9.6" font-weight="700" fill="#0369a1">③ nodes + Base64 Yjs 增量回传</text>
+
+    <!-- REMOTE_ORIGIN Lock Badge on Client B -->
+    <g class="a3-badge-lock">
+      <rect x="944" y="476" width="208" height="30" rx="15" fill="#0284c7" filter="url(#glow-blue)" />
+      <text x="1048" y="495" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">④ REMOTE_ORIGIN 合入 · 防回环</text>
+    </g>
+
+    <!-- Moving packets -->
+    <g class="a3-pkt-commit">
+      <circle cx="0" cy="0" r="7" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a3-pkt-sse">
+      <rect x="-22" y="-10" width="44" height="20" rx="10" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="8.8" font-weight="700" fill="#ffffff">sync</text>
+    </g>
+    <g class="a3-pkt-pull">
+      <rect x="-26" y="-10" width="52" height="20" rx="10" fill="#0369a1" stroke="#ffffff" stroke-width="1.8" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="8.6" font-weight="700" fill="#ffffff">cursor?</text>
+    </g>
+    <g class="a3-pkt-scan">
+      <circle cx="0" cy="0" r="7" fill="#0ea5e9" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a3-pkt-delta">
+      <rect x="-26" y="-11" width="52" height="22" rx="11" fill="#0284c7" stroke="#ffffff" stroke-width="2" />
+      <text x="0" y="3.5" text-anchor="middle" font-size="9" font-weight="700" fill="#ffffff">增量包</text>
+    </g>
+  </g>
+
+  <!-- ==================== ACT 4: Awareness Bypass (18s - 24s, Violet) ==================== -->
+  <g class="act-4">
+    <!-- Highlight borders (A, Server, B ONLY) -->
+    <rect x="56" y="184" width="188" height="156" rx="12" fill="none" stroke="#7c3aed" stroke-width="2.5" filter="url(#glow-violet)" />
+    <rect x="470" y="184" width="256" height="156" rx="12" fill="none" stroke="#7c3aed" stroke-width="2.5" filter="url(#glow-violet)" />
+    <rect x="952" y="264" width="192" height="200" rx="12" fill="none" stroke="#7c3aed" stroke-width="2.5" filter="url(#glow-violet)" />
+
+    <!-- PostgreSQL Bypass Overlay (Skipped!) -->
+    <rect x="470" y="384" width="256" height="156" rx="12" fill="#f7f5f2" fill-opacity="0.82" stroke="#a1a1aa" stroke-width="1.8" stroke-dasharray="6 4" />
+    <rect x="498" y="440" width="200" height="44" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5" />
+    <text x="598" y="459" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">✕ 旁路跳过数据库</text>
+    <text x="598" y="476" text-anchor="middle" font-size="9.8" fill="#6d28d9">不落库 · 零 DB 写入压力</text>
+
+    <!-- 1. Client A -> Server POST /awareness -->
+    <path class="flow-dash" d="M 244 250 L 468 250" fill="none" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#arr-violet)" />
+    <rect x="266" y="216" width="182" height="24" rx="5" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2" />
+    <text x="357" y="232" text-anchor="middle" font-size="9.8" font-weight="700" fill="#5b21b6">① POST /awareness（内存上报）</text>
+    <text x="357" y="272" text-anchor="middle" font-size="9.6" fill="#6d28d9">clientId · activeNodeId · yjsAwareness</text>
+
+    <!-- Memory room pill on Server -->
+    <rect x="520" y="302" width="156" height="24" rx="12" fill="#7c3aed" />
+    <text x="598" y="318" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">纯内存房间实时转发</text>
+
+    <!-- 2. Server -> Client B SSE: yjs-awareness -->
+    <path class="flow-dash" d="M 726 250 L 839 250 L 839 344 L 950 344" fill="none" stroke="#7c3aed" stroke-width="2.8" marker-end="url(#arr-violet)" />
+    <rect x="742" y="216" width="188" height="24" rx="5" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2" />
+    <text x="836" y="232" text-anchor="middle" font-size="9.8" font-weight="700" fill="#5b21b6">② SSE: yjs-awareness 直推</text>
+
+    <!-- Live cursor preview badge on B -->
+    <g class="a4-badge-cursor">
+      <rect x="944" y="476" width="208" height="30" rx="15" fill="#7c3aed" filter="url(#glow-violet)" />
+      <text x="1048" y="495" text-anchor="middle" font-size="10.2" font-weight="700" fill="#ffffff">③ 过滤自身 clientId · 渲染光标</text>
+    </g>
+
+    <!-- Tiny animated collaborative cursor inside B -->
+    <g transform="translate(1076, 404)">
+      <g class="a4-cursor-blink">
+        <line x1="0" y1="0" x2="0" y2="18" stroke="#7c3aed" stroke-width="2.4" />
+        <rect x="0" y="-13" width="38" height="14" rx="3" fill="#7c3aed" />
+        <text x="19" y="-3" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">协作者A</text>
+      </g>
+    </g>
+
+    <!-- Moving packets (2 waves for live feel) -->
+    <g class="a4-pkt-up">
+      <circle cx="0" cy="0" r="8" fill="#7c3aed" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a4-pkt-down">
+      <circle cx="0" cy="0" r="8" fill="#8b5cf6" stroke="#ffffff" stroke-width="2" />
+    </g>
+    <g class="a4-pkt-up2">
+      <circle cx="0" cy="0" r="6" fill="#a855f7" stroke="#ffffff" stroke-width="1.8" />
+    </g>
+    <g class="a4-pkt-down2">
+      <circle cx="0" cy="0" r="6" fill="#a855f7" stroke="#ffffff" stroke-width="1.8" />
+    </g>
+  </g>
+
+  <!-- ==================== Bottom Animated Caption Bar ==================== -->
+  <rect x="36" y="584" width="1128" height="74" rx="12" fill="#ffffff" stroke="#dfd8ce" stroke-width="1.4" />
+
+  <!-- Caption 1 -->
+  <g class="act-1">
+    <rect x="36" y="584" width="8" height="74" rx="4" fill="#059669" />
+    <rect x="60" y="601" width="66" height="22" rx="6" fill="#d1fae5" />
+    <text x="93" y="616" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">第 1 幕</text>
+    <text x="138" y="617" font-size="14" font-weight="700" fill="#18181b">冷启动初始化与断线自愈（connectWorkspace）</text>
+    <text x="60" y="642" font-size="12" fill="#52525b">先读本地游标与积压队列 → 拉取 GET /snapshot 全量快照落盘 IndexedDB → 秒开渲染目录树并建连 SSE /events；若有断网期间积压的 mutation，立即补发追平。</text>
+  </g>
+
+  <!-- Caption 2 -->
+  <g class="act-2">
+    <rect x="36" y="584" width="8" height="74" rx="4" fill="#f97316" />
+    <rect x="60" y="601" width="66" height="22" rx="6" fill="#ffedd5" />
+    <text x="93" y="616" text-anchor="middle" font-size="11" font-weight="700" fill="#c2410c">第 2 幕</text>
+    <text x="138" y="617" font-size="14" font-weight="700" fill="#18181b">Local-First 乐观写与幂等批提交（flushMutations）</text>
+    <text x="60" y="642" font-size="12" fill="#52525b">编辑节点或发消息时先写本地 0ms 刷新 UI，再携带唯一 mutationId 入队；180ms 防抖合批（≤50 条）提交 POST /mutations，服务端幂等事务落库并返回 applied 回执出队。</text>
+  </g>
+
+  <!-- Caption 3 -->
+  <g class="act-3">
+    <rect x="36" y="584" width="8" height="74" rx="4" fill="#0284c7" />
+    <rect x="60" y="601" width="66" height="22" rx="6" fill="#e0f2fe" />
+    <text x="93" y="616" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">第 3 幕</text>
+    <text x="138" y="617" font-size="14" font-weight="700" fill="#18181b">SSE 轻量唤醒、双游标增量拉取与 CRDT 防回环（pullIncremental）</text>
+    <text x="60" y="642" font-size="12" fill="#52525b">事务提交后服务端仅推轻量 SSE: sync 唤醒客户端 B；B 携本地 nodeCursor + documentCursor 调 POST /sync 拉增量，以 REMOTE_ORIGIN 合入 Y.Doc 杜绝回环广播。</text>
+  </g>
+
+  <!-- Caption 4 -->
+  <g class="act-4">
+    <rect x="36" y="584" width="8" height="74" rx="4" fill="#7c3aed" />
+    <rect x="60" y="601" width="66" height="22" rx="6" fill="#ede9fe" />
+    <text x="93" y="616" text-anchor="middle" font-size="11" font-weight="700" fill="#5b21b6">第 4 幕</text>
+    <text x="138" y="617" font-size="14" font-weight="700" fill="#18181b">Awareness 在线态与协同光标纯内存旁路</text>
+    <text x="60" y="642" font-size="12" fill="#52525b">高频在线状态与光标帧走 POST /awareness 直达 SpaceRealtimeService 内存房间并经 SSE yjs-awareness 广播，全程绕过 PostgreSQL 不落库，零 DB 压力。</text>
+  </g>
+</svg>

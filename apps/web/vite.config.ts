@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     plugins: [vue()],
+    optimizeDeps: {
+      exclude: ['vork-ui'],
+    },
     server: {
       port: 5178,
       proxy: {

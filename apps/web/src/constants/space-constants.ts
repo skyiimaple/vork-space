@@ -5,6 +5,7 @@ export const SPACE_STORAGE_KEYS = {
   sessionToken: 'vork-space:session-token',
   sessionUser: 'vork-space:session-user',
   offlineMode: 'vork-space:offline-mode',
+  welcomed: 'vork-space:welcomed',
 } as const;
 
 export const NODE_KIND_LABELS: Record<NodeKindType, string> = {

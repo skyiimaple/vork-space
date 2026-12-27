@@ -18,6 +18,7 @@ import WorkspaceSidebar from '@/components/WorkspaceSidebar.vue';
 import WorkspaceTopbar from '@/components/WorkspaceTopbar.vue';
 import CreateNodeModal from '@/components/CreateNodeModal.vue';
 import WorkspaceMembersModal from '@/components/WorkspaceMembersModal.vue';
+import WorkspacePluginsModal from '@/components/WorkspacePluginsModal.vue';
 import JoinWorkspaceModal from '@/components/JoinWorkspaceModal.vue';
 
 const router = useRouter();
@@ -29,6 +30,7 @@ const { confirm } = useConfirm();
 const commandOpen = ref(false);
 const createModalOpen = ref(false);
 const membersModalOpen = ref(false);
+const pluginsModalOpen = ref(false);
 const joinModalOpen = ref(false);
 const joinModalTab = ref<'join' | 'create'>('join');
 const createParentId = ref<string | null>(null);
@@ -44,6 +46,13 @@ const commandItems = computed<VCommandItem[]>(() => {
       icon: n.icon || getDefaultNodeIcon(n.type),
     }));
   return [
+    {
+      id: 'action:ai-assistant',
+      label: '打开个人 AI 助手（仅自己可见）',
+      group: '快捷操作',
+      icon: 'bot',
+    },
+    { id: 'action:plugins', label: '管理 VorkHub 空间插件', group: '快捷操作', icon: 'code' },
     { id: 'action:new-page', label: '新建文档页面', group: '快捷操作', icon: 'file-plus' },
     { id: 'action:new-channel', label: '新建讨论频道', group: '快捷操作', icon: 'message-square' },
     { id: 'action:members', label: '成员与邀请管理', group: '多人协作', icon: 'users' },
@@ -88,6 +97,14 @@ async function handleCreateSubmit(payload: { type: NodeKindType; title: string }
 }
 
 function handleCommandSelect(item: VCommandItem): void {
+  if (item.id === 'action:ai-assistant') {
+    workspaceStore.openAiAssistant();
+    return;
+  }
+  if (item.id === 'action:plugins') {
+    pluginsModalOpen.value = true;
+    return;
+  }
   if (item.id === 'action:new-page') {
     openCreateModal({ parentId: workspaceStore.activeNode?.parentId ?? null, defaultType: 'page' });
     return;
@@ -150,6 +167,7 @@ async function handleLogout(): Promise<void> {
       <workspace-sidebar
         @open-command="commandOpen = true"
         @open-members="membersModalOpen = true"
+        @open-plugins="pluginsModalOpen = true"
         @open-join-workspace="openJoinWorkspace"
         @request-create="openCreateModal"
         @request-rename="handleRequestRename"
@@ -188,7 +206,12 @@ async function handleLogout(): Promise<void> {
       @submit="handleCreateSubmit"
     />
 
-    <workspace-members-modal v-model:open="membersModalOpen" />
+    <workspace-members-modal
+      v-model:open="membersModalOpen"
+      @open-join="openJoinWorkspace('join')"
+    />
+
+    <workspace-plugins-modal v-model:open="pluginsModalOpen" />
 
     <join-workspace-modal v-model:open="joinModalOpen" :default-tab="joinModalTab" />
 

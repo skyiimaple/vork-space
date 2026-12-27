@@ -1,0 +1,373 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 860" width="1320" height="860" font-family="Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#d8d2c8" opacity="0.65" />
+    </pattern>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1320" height="860" rx="18" fill="#f7f5f2" stroke="#dfd8ce" stroke-width="1.5" />
+  <rect x="12" y="12" width="1296" height="836" rx="12" fill="url(#dot-grid)" />
+
+  <!-- Header -->
+  <text x="36" y="48" font-size="22" font-weight="700" fill="#18181b">Vork Space 数据走向与 Local-First 同步机制流程图</text>
+  <text x="36" y="72" font-size="13" fill="#52525b">乐观写本地落盘 · 离线队列防抖批处理 · SSE 推送 + 双游标增量拉取 · Yjs Origin 防回环 · 瞬态 Awareness 旁路</text>
+  <line x1="36" y1="88" x2="1284" y2="88" stroke="#e5dfd6" stroke-width="1" />
+
+  <!-- ==================== 4 Swimlane Columns ==================== -->
+  <!-- Column 1: UI & CRDT -->
+  <rect x="36" y="104" width="280" height="680" rx="14" fill="#ffffff" fill-opacity="0.88" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="50" y="126" font-size="12.5" font-weight="700" fill="#18181b">1. UI 与协同编辑层（web · editor · crdt）</text>
+
+  <!-- Column 2: Sync Engine -->
+  <rect x="348" y="104" width="320" height="680" rx="14" fill="#ffffff" fill-opacity="0.88" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="362" y="126" font-size="12.5" font-weight="700" fill="#18181b">2. Local-First 同步引擎（packages/client）</text>
+
+  <!-- Column 3: Transport Protocol -->
+  <rect x="700" y="104" width="260" height="680" rx="14" fill="#ffffff" fill-opacity="0.88" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="714" y="126" font-size="12.5" font-weight="700" fill="#0369a1">3. 传输协议层（VorkSpaceTransport）</text>
+
+  <!-- Column 4: Backend SpaceModule -->
+  <rect x="992" y="104" width="292" height="680" rx="14" fill="#ffffff" fill-opacity="0.9" stroke="#dfd8ce" stroke-width="1.5" />
+  <text x="1006" y="126" font-size="12.5" font-weight="700" fill="#18181b">4. Vork Server 后端（SpaceModule）</text>
+
+  <!-- ==================== Column 1 Cards ==================== -->
+  <!-- Card 1A: Node & Channel UI -->
+  <rect x="48" y="138" width="256" height="112" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.5" />
+  <rect x="60" y="148" width="76" height="20" rx="5" fill="#f97316" />
+  <text x="98" y="162" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">节点 / 频道</text>
+  <text x="144" y="162" font-size="11.5" font-weight="700" fill="#18181b">workspace-store</text>
+  <text x="60" y="185" font-size="10.5" fill="#52525b">· DocumentWorkspace / ChannelWorkspace</text>
+  <text x="60" y="203" font-size="10.5" fill="#52525b">· 统一节点 CRUD &amp; message 发消息</text>
+  <text x="60" y="221" font-size="10.5" fill="#52525b">· 订阅 syncEngine.subscribe() 刷新视图</text>
+  <text x="60" y="239" font-size="10" fill="#c2410c">零延迟响应：本地落盘即渲染</text>
+
+  <!-- Card 1B: CollaborativeEditor & Yjs -->
+  <rect x="48" y="270" width="256" height="148" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+  <rect x="60" y="280" width="84" height="20" rx="5" fill="#0284c7" />
+  <text x="102" y="294" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">Tiptap + Yjs</text>
+  <text x="152" y="294" font-size="11.5" font-weight="700" fill="#18181b">SpaceYDocSession</text>
+  <text x="60" y="317" font-size="10.5" fill="#52525b">· CollaborativeEditor 绑定 Y.Doc</text>
+  <text x="60" y="335" font-size="10.5" fill="#52525b">· 本地编辑 → onLocalUpdate</text>
+  <text x="68" y="352" font-size="10" fill="#0369a1">Uint8Array ↔ Base64 增量编解码</text>
+  <text x="60" y="370" font-size="10.5" fill="#52525b">· 远端合入 → applyRemoteUpdate</text>
+  <rect x="60" y="381" width="232" height="27" rx="5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
+  <text x="176" y="398" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">Origin 隔离：REMOTE / HYDRATE 防回环</text>
+
+  <!-- Card 1C: Awareness -->
+  <rect x="48" y="438" width="256" height="104" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+  <rect x="60" y="448" width="88" height="20" rx="5" fill="#7c3aed" />
+  <text x="104" y="462" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">在线态 / 光标</text>
+  <text x="156" y="462" font-size="11.5" font-weight="700" fill="#18181b">Yjs Awareness</text>
+  <text x="60" y="485" font-size="10.5" fill="#52525b">· 切换活跃节点 / 选区光标实时变更</text>
+  <text x="60" y="503" font-size="10.5" fill="#52525b">· onLocalAwarenessUpdate 上报帧</text>
+  <text x="60" y="521" font-size="10.5" fill="#6d28d9">· 按 clientId 过滤自身帧后渲染</text>
+
+  <!-- Card 1D: Connection State Machine -->
+  <rect x="48" y="562" width="256" height="204" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.4" />
+  <rect x="60" y="572" width="104" height="20" rx="5" fill="#334155" />
+  <text x="112" y="586" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">状态机 &amp; 自愈</text>
+  <text x="172" y="586" font-size="11" font-weight="600" fill="#334155">断线重连策略</text>
+
+  <!-- State Badges inside 1D -->
+  <rect x="62" y="604" width="46" height="22" rx="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+  <text x="85" y="619" text-anchor="middle" font-size="9.5" font-weight="600" fill="#334155">idle</text>
+  <text x="115" y="619" text-anchor="middle" font-size="11" fill="#64748b">→</text>
+  <rect x="122" y="604" width="64" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+  <text x="154" y="619" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">syncing</text>
+  <text x="193" y="619" text-anchor="middle" font-size="11" fill="#64748b">→</text>
+  <rect x="200" y="604" width="88" height="22" rx="11" fill="#d1fae5" stroke="#059669" stroke-width="1" />
+  <text x="244" y="619" text-anchor="middle" font-size="9.5" font-weight="600" fill="#047857">connected</text>
+
+  <rect x="78" y="638" width="76" height="22" rx="11" fill="#fee2e2" stroke="#ef4444" stroke-width="1" />
+  <text x="116" y="653" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b91c1c">offline</text>
+  <text x="167" y="653" text-anchor="middle" font-size="11" fill="#64748b">⇄</text>
+  <rect x="180" y="638" width="96" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="1" />
+  <text x="228" y="653" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369a1">reconnecting</text>
+
+  <line x1="60" y1="674" x2="292" y2="674" stroke="#e2e8f0" stroke-width="1" />
+  <text x="60" y="694" font-size="10.5" fill="#475569">· 指数退避：1.2s × 1.8 → 上限 15s</text>
+  <text x="60" y="713" font-size="10.5" fill="#475569">· 服务端 shutdown：800ms 快速重连</text>
+  <text x="60" y="732" font-size="10.5" fill="#475569">· 恢复连接后：自动补发本地离线队列</text>
+  <text x="60" y="751" font-size="10.5" fill="#475569">· 无后端降级：OFFLINE_DEMO 演示数据</text>
+
+  <!-- ==================== Column 2 Cards ==================== -->
+  <!-- Card 2A: SpaceLocalStore -->
+  <rect x="360" y="138" width="296" height="154" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+  <rect x="372" y="148" width="112" height="20" rx="5" fill="#059669" />
+  <text x="428" y="162" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">SpaceLocalStore</text>
+  <text x="492" y="162" font-size="10.5" font-weight="600" fill="#047857">vork-space-local-v1</text>
+  <text x="372" y="183" font-size="10" fill="#52525b">IndexedDB 持久化（无 IDB 时降级内存 Map）</text>
+
+  <!-- 4 IndexedDB Mini Tables -->
+  <rect x="372" y="192" width="132" height="40" rx="6" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2" />
+  <text x="382" y="209" font-size="10.5" font-weight="700" fill="#065f46">nodes</text>
+  <text x="382" y="224" font-size="9.5" fill="#52525b">统一节点树缓存</text>
+
+  <rect x="512" y="192" width="132" height="40" rx="6" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.2" />
+  <text x="522" y="209" font-size="10.5" font-weight="700" fill="#065f46">doc_updates</text>
+  <text x="522" y="224" font-size="9.5" fill="#52525b">Yjs Base64 增量日志</text>
+
+  <rect x="372" y="240" width="132" height="40" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.2" />
+  <text x="382" y="257" font-size="10.5" font-weight="700" fill="#c2410c">mutations</text>
+  <text x="382" y="272" font-size="9.5" fill="#52525b">待提交离线队列</text>
+
+  <rect x="512" y="240" width="132" height="40" rx="6" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.2" />
+  <text x="522" y="257" font-size="10.5" font-weight="700" fill="#0369a1">cursors</text>
+  <text x="522" y="272" font-size="9.5" fill="#52525b">node + doc 双游标</text>
+
+  <!-- Card 2B: Write Queue / flushMutations -->
+  <rect x="360" y="312" width="296" height="164" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.5" />
+  <rect x="372" y="322" width="96" height="20" rx="5" fill="#f97316" />
+  <text x="420" y="336" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">上行写队列</text>
+  <text x="476" y="336" font-size="11" font-weight="700" fill="#18181b">flushMutations()</text>
+  <text x="372" y="359" font-size="10.5" fill="#52525b">1. 乐观写本地 store，0 延迟通知 UI</text>
+  <text x="372" y="378" font-size="10.5" fill="#52525b">2. 生成唯一 mutationId 写入 mutations 队列</text>
+  <text x="372" y="397" font-size="10.5" fill="#52525b">3. 180ms 防抖合批，单批上限 50 条</text>
+  <text x="372" y="416" font-size="10.5" fill="#52525b">4. 成功：按 results 回执移除已提交项</text>
+  <text x="372" y="435" font-size="10.5" fill="#b45309">5. 失败：retries++（上限 10 次后丢弃）</text>
+  <text x="372" y="454" font-size="10" fill="#c2410c">   切换 offline 并触发 scheduleReconnect()</text>
+
+  <!-- Card 2C: Incremental Pull / pullIncremental -->
+  <rect x="360" y="496" width="296" height="144" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+  <rect x="372" y="506" width="102" height="20" rx="5" fill="#0284c7" />
+  <text x="423" y="520" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">下行增量拉取</text>
+  <text x="482" y="520" font-size="11" font-weight="700" fill="#18181b">pullIncremental()</text>
+  <text x="372" y="543" font-size="10.5" fill="#52525b">1. 收到 SSE sync 触发（isPulling 防重入）</text>
+  <text x="372" y="562" font-size="10.5" fill="#52525b">2. 携本地 nodeCursor / documentCursor 拉取</text>
+  <text x="372" y="581" font-size="10.5" fill="#52525b">3. nodes 落盘并 emitChange() 刷新树与频道</text>
+  <text x="372" y="600" font-size="10.5" fill="#52525b">4. documentUpdates 按 docId 分组派发 Y.Doc</text>
+  <text x="372" y="619" font-size="10.5" fill="#0369a1">5. 推进本地 cursors 至服务端最新游标</text>
+
+  <!-- Card 2D: Cold Start / connectWorkspace -->
+  <rect x="360" y="660" width="296" height="106" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+  <rect x="372" y="670" width="96" height="20" rx="5" fill="#059669" />
+  <text x="420" y="684" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">冷启动初始化</text>
+  <text x="476" y="684" font-size="11" font-weight="700" fill="#18181b">connectWorkspace()</text>
+  <text x="372" y="706" font-size="10.5" fill="#52525b">· 读本地游标与积压队列 → 拉取全量快照落盘</text>
+  <text x="372" y="725" font-size="10.5" fill="#52525b">· 建立 SSE 长连接 → 立即补发积压 mutations</text>
+  <text x="372" y="744" font-size="10.5" fill="#047857">· loadDocumentUpdates：合并增量与 yjsFrames</text>
+
+  <!-- ==================== Column 3 Cards ==================== -->
+  <!-- Card 3A: Snapshot API -->
+  <rect x="712" y="138" width="236" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4" />
+  <text x="724" y="159" font-size="11.5" font-weight="700" fill="#065f46">① 快照与文档初始化</text>
+  <rect x="724" y="169" width="212" height="22" rx="4" fill="#d1fae5" />
+  <text x="730" y="184" font-size="9.8" font-weight="600" fill="#065f46">GET /workspaces/:id/snapshot</text>
+  <rect x="724" y="197" width="212" height="22" rx="4" fill="#d1fae5" />
+  <text x="730" y="212" font-size="9.8" font-weight="600" fill="#065f46">GET /documents/:documentId</text>
+
+  <!-- Card 3B: Mutations API -->
+  <rect x="712" y="254" width="236" height="114" rx="10" fill="#fff7ed" stroke="#f97316" stroke-width="1.4" />
+  <text x="724" y="275" font-size="11.5" font-weight="700" fill="#c2410c">② 幂等批量写（上行）</text>
+  <rect x="724" y="285" width="212" height="22" rx="4" fill="#ffedd5" />
+  <text x="730" y="300" font-size="9.8" font-weight="600" fill="#c2410c">POST /workspaces/:id/mutations</text>
+  <text x="724" y="324" font-size="10" fill="#52525b">· node.create / update / delete</text>
+  <text x="724" y="341" font-size="10" fill="#52525b">· document.update (Base64 Yjs)</text>
+  <text x="724" y="357" font-size="9.5" fill="#9a3412">返回 applied / duplicate 幂等回执</text>
+
+  <!-- Card 3C: Sync Pull API -->
+  <rect x="712" y="388" width="236" height="110" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4" />
+  <text x="724" y="409" font-size="11.5" font-weight="700" fill="#0369a1">③ 双游标增量拉取（下行）</text>
+  <rect x="724" y="419" width="212" height="22" rx="4" fill="#e0f2fe" />
+  <text x="730" y="434" font-size="9.8" font-weight="600" fill="#0369a1">POST /workspaces/:id/sync</text>
+  <text x="724" y="458" font-size="10" fill="#52525b">请求：nodeCursor / docCursor</text>
+  <text x="724" y="475" font-size="10" fill="#52525b">limit = 200（支持 hasMore 翻页）</text>
+  <text x="724" y="490" font-size="9.5" fill="#0369a1">返回：nodes + documentUpdates</text>
+
+  <!-- Card 3D: SSE Event Stream -->
+  <rect x="712" y="518" width="236" height="124" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+  <text x="724" y="539" font-size="11.5" font-weight="700" fill="#0369a1">④ SSE 实时事件流（推送）</text>
+  <rect x="724" y="549" width="212" height="22" rx="4" fill="#e0f2fe" />
+  <text x="730" y="564" font-size="9.5" font-weight="600" fill="#0369a1">GET /workspaces/:id/events?token=</text>
+  <text x="724" y="588" font-size="10" fill="#52525b">· connected · sync · members</text>
+  <text x="724" y="606" font-size="10" fill="#6d28d9">· awareness · yjs-awareness</text>
+  <text x="724" y="624" font-size="10" fill="#475569">· shutdown（优雅停机重连信号）</text>
+
+  <!-- Card 3E: Awareness API -->
+  <rect x="712" y="662" width="236" height="104" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4" />
+  <text x="724" y="683" font-size="11.5" font-weight="700" fill="#6d28d9">⑤ 瞬态在线态上报（旁路）</text>
+  <rect x="724" y="693" width="212" height="22" rx="4" fill="#ede9fe" />
+  <text x="730" y="708" font-size="9.8" font-weight="600" fill="#6d28d9">POST /workspaces/:id/awareness</text>
+  <text x="724" y="732" font-size="10" fill="#52525b">clientId · activeNodeId · status</text>
+  <text x="724" y="749" font-size="10" fill="#6d28d9">yjsAwarenessBase64（不入库）</text>
+
+  <!-- ==================== Column 4 Cards ==================== -->
+  <!-- Card 4A: SpaceService -->
+  <rect x="1004" y="138" width="268" height="174" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+  <rect x="1016" y="148" width="96" height="20" rx="5" fill="#0284c7" />
+  <text x="1064" y="162" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">SpaceService</text>
+  <text x="1120" y="162" font-size="11" font-weight="700" fill="#18181b">事务与游标引擎</text>
+  <text x="1016" y="187" font-size="10.5" fill="#52525b">· 查 space_mutation_receipts 幂等去重</text>
+  <text x="1016" y="206" font-size="10.5" fill="#52525b">  （命中则直接返回 duplicate）</text>
+  <text x="1016" y="227" font-size="10.5" fill="#52525b">· 单事务写业务表 + 追加更新日志</text>
+  <text x="1016" y="248" font-size="10.5" fill="#52525b">· BIGSERIAL revision 严格单调递增</text>
+  <text x="1016" y="269" font-size="10.5" fill="#52525b">· 按双游标扫描返回节点与 Yjs 增量</text>
+  <rect x="1016" y="280" width="244" height="22" rx="5" fill="#e0f2fe" />
+  <text x="1138" y="295" text-anchor="middle" font-size="9.8" font-weight="600" fill="#0369a1">事务提交后通知 SpaceRealtimeService 广播</text>
+
+  <!-- Card 4B: PostgreSQL -->
+  <rect x="1004" y="332" width="268" height="198" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+  <rect x="1016" y="342" width="96" height="20" rx="5" fill="#059669" />
+  <text x="1064" y="356" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">PostgreSQL</text>
+  <text x="1120" y="356" font-size="11" font-weight="700" fill="#18181b">冷热分离持久化</text>
+
+  <rect x="1016" y="370" width="244" height="36" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1" />
+  <text x="1025" y="385" font-size="10" font-weight="700" fill="#065f46">space_nodes / space_node_updates</text>
+  <text x="1025" y="399" font-size="9.5" fill="#52525b">统一节点树快照 + nodeCursor 变更日志</text>
+
+  <rect x="1016" y="412" width="244" height="36" rx="5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1" />
+  <text x="1025" y="427" font-size="10" font-weight="700" fill="#065f46">space_documents / _updates</text>
+  <text x="1025" y="441" font-size="9.5" fill="#52525b">正文 1:1 快照 + Yjs 增量（docCursor）</text>
+
+  <rect x="1016" y="454" width="244" height="32" rx="5" fill="#ffffff" stroke="#fdba74" stroke-width="1" />
+  <text x="1025" y="469" font-size="10" font-weight="700" fill="#c2410c">space_mutation_receipts</text>
+  <text x="1025" y="481" font-size="9.3" fill="#52525b">mutationId 唯一回执表，防弱网重复落库</text>
+
+  <rect x="1016" y="492" width="244" height="28" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="1025" y="510" font-size="9.8" fill="#334155">space_workspaces · members · plugins</text>
+
+  <!-- Card 4C: SpaceRealtimeService -->
+  <rect x="1004" y="550" width="268" height="216" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5" />
+  <rect x="1016" y="560" width="136" height="20" rx="5" fill="#7c3aed" />
+  <text x="1084" y="574" text-anchor="middle" font-size="10" font-weight="600" fill="#ffffff">SpaceRealtimeService</text>
+  <text x="1160" y="574" font-size="10.5" font-weight="700" fill="#5b21b6">内存房间广播</text>
+  <text x="1016" y="599" font-size="10.5" fill="#52525b">· 按 workspaceId 维护 SSE 连接池</text>
+  <text x="1016" y="619" font-size="10.5" fill="#0369a1">· 事务提交后广播 sync 唤醒对端拉取</text>
+  <text x="1016" y="639" font-size="10.5" fill="#52525b">· 成员变更广播 members 刷新列表</text>
+  <rect x="1016" y="652" width="244" height="46" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1.2" />
+  <text x="1026" y="670" font-size="10.5" font-weight="700" fill="#5b21b6">纯内存直推 · 不落库零 DB 压力</text>
+  <text x="1026" y="688" font-size="9.8" fill="#6d28d9">awareness / yjs-awareness 帧缓存与广播</text>
+  <text x="1016" y="720" font-size="10.5" fill="#52525b">· 新连接建连即下发最新在线态与光标帧</text>
+  <text x="1016" y="741" font-size="10.5" fill="#475569">· 进程停机前发 shutdown 触发优雅重连</text>
+
+  <!-- ==================== Flow Connectors ==================== -->
+
+  <!-- 1. ORANGE: Write Path (乐观写 -> 队列 -> mutations -> 落库) -->
+  <!-- 1A -> 2A -->
+  <path d="M 304 178 L 358 178" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+  <rect x="311" y="162" width="40" height="14" rx="3" fill="#fff7ed" />
+  <text x="331" y="172" text-anchor="middle" font-size="8.5" font-weight="600" fill="#c2410c">乐观写</text>
+
+  <!-- 1B -> 2A -->
+  <path d="M 304 292 L 321 292 L 321 224 L 358 224" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+
+  <!-- 2A -> 2B -->
+  <path d="M 508 292 L 508 310" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+
+  <!-- 2B -> 3B -->
+  <path d="M 656 342 L 676 342 L 676 311 L 710 311" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+  <rect x="659" y="294" width="50" height="14" rx="3" fill="#fff7ed" />
+  <text x="684" y="304" text-anchor="middle" font-size="8.5" font-weight="600" fill="#c2410c">180ms批</text>
+
+  <!-- 3B -> 4A -->
+  <path d="M 948 286 L 972 286 L 972 246 L 1002 246" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+
+  <!-- 4A -> 4B -->
+  <path d="M 1138 312 L 1138 330" fill="none" stroke="#f97316" stroke-width="2" marker-end="url(#arrow-orange)" />
+
+  <!-- 2. BLUE: Downlink Sync Path (commit -> SSE sync -> pullIncremental <-> /sync -> local & UI) -->
+  <!-- 4A -> 4C (commit triggers broadcast) -->
+  <path d="M 1004 294 L 986 294 L 986 568 L 1002 568" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+  <!-- 4C -> 3D (SSE sync) -->
+  <path d="M 1004 594 L 950 594" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <rect x="955" y="578" width="42" height="14" rx="3" fill="#f0f9ff" />
+  <text x="976" y="588" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0369a1">sync推</text>
+
+  <!-- 3D -> 2C -->
+  <path d="M 712 580 L 658 580" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <rect x="664" y="564" width="40" height="14" rx="3" fill="#f0f9ff" />
+  <text x="684" y="574" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0369a1">唤醒拉</text>
+
+  <!-- 2C <-> 3C -->
+  <path d="M 658 524 L 684 524 L 684 443 L 710 443" fill="none" stroke="#0284c7" stroke-width="2" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)" />
+  <rect x="664" y="424" width="40" height="14" rx="3" fill="#f0f9ff" />
+  <text x="684" y="434" text-anchor="middle" font-size="8.5" font-weight="600" fill="#0369a1">双游标</text>
+
+  <!-- 3C <-> 4B -->
+  <path d="M 950 443 L 1002 443" fill="none" stroke="#0284c7" stroke-width="2" marker-start="url(#arrow-blue)" marker-end="url(#arrow-blue)" />
+
+  <!-- 2C -> 2A (persist nodes/updates/cursors via Col 2 left gutter) -->
+  <path d="M 360 520 L 354 520 L 354 274 L 358 274" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+  <!-- 2C -> 1A (notify UI) -->
+  <path d="M 360 538 L 332 538 L 332 206 L 306 206" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+  <!-- 2C -> 1B (applyRemoteUpdate REMOTE_ORIGIN) -->
+  <path d="M 360 556 L 339 556 L 339 360 L 306 360" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <rect x="311" y="343" width="38" height="14" rx="3" fill="#f0f9ff" />
+  <text x="330" y="353" text-anchor="middle" font-size="8" font-weight="600" fill="#0369a1">REMOTE</text>
+
+  <!-- 3. GREEN: Cold Start Snapshot & Local Flush -->
+  <!-- 2D -> 3A -->
+  <path d="M 656 688 L 692 688 L 692 186 L 710 186" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-green)" />
+  <rect x="673" y="168" width="34" height="14" rx="3" fill="#ecfdf5" />
+  <text x="690" y="178" text-anchor="middle" font-size="8.5" font-weight="600" fill="#047857">快照</text>
+
+  <!-- 3A -> 4A -->
+  <path d="M 948 186 L 1002 186" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-green)" />
+
+  <!-- 2D -> 2B (flush pending offline queue after reconnect) -->
+  <path d="M 656 668 L 662 668 L 662 456 L 658 456" fill="none" stroke="#059669" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-green)" />
+
+  <!-- 4. VIOLET: Ephemeral Awareness Bypass (no DB) -->
+  <!-- 1C -> 3E via outer bottom lane y=774 (zero card crossings) -->
+  <path d="M 48 490 L 42 490 L 42 774 L 696 774 L 696 714 L 710 714" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-violet)" />
+  <rect x="440" y="766" width="136" height="15" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="0.8" />
+  <text x="508" y="777" text-anchor="middle" font-size="8.8" font-weight="600" fill="#6d28d9">瞬态在线态 / 光标上报旁路</text>
+
+  <!-- 3E -> 4C -->
+  <path d="M 948 714 L 1002 714" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-violet)" />
+  <rect x="955" y="697" width="42" height="14" rx="3" fill="#f5f3ff" />
+  <text x="976" y="707" text-anchor="middle" font-size="8.3" font-weight="600" fill="#6d28d9">不落库</text>
+
+  <!-- 4C -> 3D (SSE awareness / yjs-awareness) -->
+  <path d="M 1004 622 L 950 622" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-violet)" />
+
+  <!-- 3D -> 1C via gap y=650 (between 2C and 2D) -->
+  <path d="M 712 622 L 696 622 L 696 650 L 324 650 L 324 514 L 306 514" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-violet)" />
+  <rect x="442" y="642" width="132" height="15" rx="4" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="0.8" />
+  <text x="508" y="653" text-anchor="middle" font-size="8.6" font-weight="600" fill="#6d28d9">SSE awareness / 光标直推</text>
+
+  <!-- ==================== Bottom Legend Bar ==================== -->
+  <rect x="36" y="800" width="1248" height="40" rx="10" fill="#ffffff" fill-opacity="0.9" stroke="#dfd8ce" stroke-width="1.2" />
+
+  <!-- Line Legend -->
+  <line x1="56" y1="820" x2="86" y2="820" stroke="#f97316" stroke-width="2.2" marker-end="url(#arrow-orange)" />
+  <text x="94" y="824" font-size="11" fill="#3f3f46">上行写路径（乐观落盘 / 队列批提交）</text>
+
+  <line x1="298" y1="820" x2="328" y2="820" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)" />
+  <text x="336" y="824" font-size="11" fill="#3f3f46">下行同步（SSE 唤醒 + 双游标拉取）</text>
+
+  <line x1="538" y1="820" x2="568" y2="820" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-green)" />
+  <text x="576" y="824" font-size="11" fill="#3f3f46">冷启动快照 &amp; 离线队列补发</text>
+
+  <line x1="744" y1="820" x2="774" y2="820" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arrow-violet)" />
+  <text x="782" y="824" font-size="11" fill="#3f3f46">Awareness 旁路（纯内存不落库）</text>
+
+  <!-- Mechanism Badges -->
+  <rect x="960" y="809" width="76" height="22" rx="6" fill="#ffedd5" stroke="#fdba74" stroke-width="1" />
+  <text x="998" y="824" text-anchor="middle" font-size="9.5" font-weight="600" fill="#c2410c">mutationId幂等</text>
+
+  <rect x="1042" y="809" width="80" height="22" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
+  <text x="1082" y="824" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369a1">BIGSERIAL双游标</text>
+
+  <rect x="1128" y="809" width="74" height="22" rx="6" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
+  <text x="1165" y="824" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369a1">Origin防回环</text>
+
+  <rect x="1208" y="809" width="66" height="22" rx="6" fill="#ede9fe" stroke="#c4b5fd" stroke-width="1" />
+  <text x="1241" y="824" text-anchor="middle" font-size="9.5" font-weight="600" fill="#6d28d9">内存直推</text>
+</svg>

@@ -1,8 +1,4 @@
-import type {
-  INodeRecord,
-  IQueuedMutation,
-  ISyncCursor,
-} from '@vork-stack/space-core';
+import type { INodeRecord, IQueuedMutation, ISyncCursor } from '@vork-stack/space-core';
 
 const DB_NAME = 'vork-space-local-v1';
 const DB_VERSION = 1;
@@ -197,9 +193,7 @@ export class SpaceLocalStore {
       const idx = tx.objectStore(STORE_MUTATIONS).index('workspaceId');
       const req = idx.getAll(IDBKeyRange.only(workspaceId));
       req.onsuccess = () => {
-        const list = (req.result as IQueuedMutation[]).sort(
-          (a, b) => a.createdAt - b.createdAt,
-        );
+        const list = (req.result as IQueuedMutation[]).sort((a, b) => a.createdAt - b.createdAt);
         resolve(list);
       };
       req.onerror = () => reject(req.error);

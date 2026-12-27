@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { VAvatar, VBadge, VButton, VIcon, VInput, VModal, useToast } from 'vork-ui';
+import {
+  VAvatar,
+  VBadge,
+  VButton,
+  VIcon,
+  VInput,
+  VModal,
+  VSelect,
+  useToast,
+  type VSelectOption,
+} from 'vork-ui';
 import { useAuthStore } from '@/store/auth-store';
 import { useWorkspaceStore } from '@/store/workspace-store';
 
@@ -12,6 +22,7 @@ const props = defineProps<IWorkspaceMembersModalProps>();
 
 const emit = defineEmits<{
   'update:open': [value: boolean];
+  'open-join': [];
 }>();
 
 const auth = useAuthStore();
@@ -19,7 +30,12 @@ const workspaceStore = useWorkspaceStore();
 const toast = useToast();
 
 const identifier = ref('');
-const newMemberRole = ref<'member' | 'admin'>('member');
+const newMemberRole = ref<'editor' | 'viewer'>('editor');
+const newInviteRole = ref<'editor' | 'viewer'>('editor');
+const roleOptions: readonly VSelectOption[] = [
+  { label: '可编辑', value: 'editor' },
+  { label: '仅浏览', value: 'viewer' },
+];
 const submittingMember = ref(false);
 const creatingInvite = ref(false);
 const errorMessage = ref('');
@@ -44,9 +60,9 @@ watch(
 );
 
 function getRoleLabel(role: string): string {
-  if (role === 'owner') return '拥有者';
-  if (role === 'admin') return '管理员';
-  return '成员';
+  if (role === 'owner') return '创建者';
+  if (role === 'viewer') return '仅浏览';
+  return '可编辑';
 }
 
 function getErrorText(err: unknown, fallback: string): string {
@@ -62,11 +78,26 @@ async function handleAddMember(): Promise<void> {
   try {
     await workspaceStore.addMemberByIdentifier(value, newMemberRole.value);
     identifier.value = '';
-    toast.success(`已将 ${value} 加入工作区`);
+    toast.success(`已将 ${value} 加入工作区（${getRoleLabel(newMemberRole.value)}）`);
   } catch (err) {
     errorMessage.value = getErrorText(err, '添加成员失败，请确认用户名或邮箱是否存在');
   } finally {
     submittingMember.value = false;
+  }
+}
+
+async function handleChangeMemberRole(
+  userId: number,
+  displayName: string,
+  nextRole: string | number | null,
+): Promise<void> {
+  const role = nextRole === 'viewer' ? 'viewer' : 'editor';
+  errorMessage.value = '';
+  try {
+    await workspaceStore.updateMemberRole(userId, role);
+    toast.success(`已将「${displayName}」权限调整为${getRoleLabel(role)}`);
+  } catch (err) {
+    errorMessage.value = getErrorText(err, '调整成员权限失败');
   }
 }
 
@@ -84,7 +115,7 @@ async function handleCreateInvite(): Promise<void> {
   errorMessage.value = '';
   try {
     const invite = await workspaceStore.createWorkspaceInvite({
-      role: 'member',
+      role: newInviteRole.value,
       maxUses: 0,
       expiresInHours: 168,
     });
@@ -125,7 +156,7 @@ async function copyCode(code: string): Promise<void> {
     <div v-if="auth.offlineMode" class="vs-members__offline">
       <v-icon name="info" :size="18" />
       <p>
-        当前处于本地离线演示模式。请切换并登录 <strong>Vork Server</strong> 账号，即可邀请其他协作者加入同一工作区并实时共享光标与编辑内容。
+        当前处于离线演示模式。请切换并登录账号，即可邀请其他协作者加入同一工作区并实时共享光标与编辑内容。
       </p>
     </div>
 
@@ -137,13 +168,16 @@ async function copyCode(code: string): Promise<void> {
         <form class="vs-members__add-row" @submit.prevent="handleAddMember">
           <v-input
             v-model="identifier"
-            placeholder="输入 Vork Server 用户名或邮箱，如 alice"
+            placeholder="输入用户名或邮箱，如 alice"
             class="vs-members__input"
           />
-          <select v-model="newMemberRole" class="vs-members__select" aria-label="成员角色">
-            <option value="member">普通成员</option>
-            <option value="admin">管理员</option>
-          </select>
+          <v-select
+            :model-value="newMemberRole"
+            :options="roleOptions"
+            size="sm"
+            class="vs-members__select"
+            @update:model-value="newMemberRole = $event === 'viewer' ? 'viewer' : 'editor'"
+          />
           <v-button
             type="submit"
             variant="primary"
@@ -161,13 +195,15 @@ async function copyCode(code: string): Promise<void> {
           <span class="vs-members__section-title">
             工作区成员 ({{ workspaceStore.members.length }})
           </span>
-          <span class="vs-members__hint">
-            当前在线 {{ workspaceStore.presence.length }} 个会话
-          </span>
+          <span class="vs-members__hint"> 当前在线 {{ onlineUserIds.size }} 人 </span>
         </div>
 
         <ul class="vs-members__list">
-          <li v-for="member in workspaceStore.members" :key="member.userId" class="vs-members__item">
+          <li
+            v-for="member in workspaceStore.members"
+            :key="member.userId"
+            class="vs-members__item"
+          >
             <div class="vs-members__item-left">
               <v-avatar
                 :name="member.displayName || member.username"
@@ -178,7 +214,9 @@ async function copyCode(code: string): Promise<void> {
               <div class="vs-members__item-meta">
                 <span class="vs-members__item-name">
                   {{ member.displayName || member.username }}
-                  <span v-if="member.userId === auth.user?.id" class="vs-members__self">（我）</span>
+                  <span v-if="member.userId === auth.user?.id" class="vs-members__self"
+                    >（我）</span
+                  >
                 </span>
                 <span class="vs-members__item-sub">
                   @{{ member.username }}
@@ -188,7 +226,30 @@ async function copyCode(code: string): Promise<void> {
             </div>
 
             <div class="vs-members__item-right">
-              <v-badge :tone="member.role === 'owner' ? 'accent' : 'default'">
+              <v-select
+                v-if="workspaceStore.canManageMembers && member.role !== 'owner'"
+                :model-value="member.role === 'viewer' ? 'viewer' : 'editor'"
+                :options="roleOptions"
+                size="sm"
+                class="vs-members__role-select"
+                @update:model-value="
+                  handleChangeMemberRole(
+                    member.userId,
+                    member.displayName || member.username,
+                    $event,
+                  )
+                "
+              />
+              <v-badge
+                v-else
+                :tone="
+                  member.role === 'owner'
+                    ? 'accent'
+                    : member.role === 'viewer'
+                      ? 'warning'
+                      : 'default'
+                "
+              >
                 {{ getRoleLabel(member.role) }}
               </v-badge>
               <v-button
@@ -210,19 +271,28 @@ async function copyCode(code: string): Promise<void> {
       <section v-if="workspaceStore.canManageMembers" class="vs-members__section">
         <div class="vs-members__section-head">
           <span class="vs-members__section-title">邀请码加入（7 天有效）</span>
-          <v-button
-            variant="secondary"
-            size="sm"
-            icon="plus"
-            :loading="creatingInvite"
-            @click="handleCreateInvite"
-          >
-            生成新邀请码
-          </v-button>
+          <div class="vs-members__invite-create">
+            <v-select
+              :model-value="newInviteRole"
+              :options="roleOptions"
+              size="sm"
+              class="vs-members__role-select"
+              @update:model-value="newInviteRole = $event === 'viewer' ? 'viewer' : 'editor'"
+            />
+            <v-button
+              variant="secondary"
+              size="sm"
+              icon="plus"
+              :loading="creatingInvite"
+              @click="handleCreateInvite"
+            >
+              生成邀请码
+            </v-button>
+          </div>
         </div>
 
         <div v-if="workspaceStore.invites.length === 0" class="vs-members__empty">
-          暂无有效邀请码，点击右上角「生成新邀请码」后发给协作者即可加入同一空间。
+          暂无有效邀请码，选择「可编辑」或「仅浏览」权限后生成邀请码发给协作者即可加入同一空间。
         </div>
 
         <ul v-else class="vs-members__invite-list">
@@ -232,7 +302,12 @@ async function copyCode(code: string): Promise<void> {
             class="vs-members__invite-item"
           >
             <div class="vs-members__invite-code-wrap">
-              <code class="vs-members__invite-code">{{ invite.code }}</code>
+              <div class="vs-members__invite-code-row">
+                <code class="vs-members__invite-code">{{ invite.code }}</code>
+                <v-badge :tone="invite.role === 'viewer' ? 'warning' : 'success'">
+                  {{ getRoleLabel(invite.role) }}
+                </v-badge>
+              </div>
               <span class="vs-members__invite-meta">
                 已使用 {{ invite.usedCount }} 次
                 <template v-if="invite.maxUses > 0"> / {{ invite.maxUses }}</template>
@@ -251,7 +326,20 @@ async function copyCode(code: string): Promise<void> {
     </div>
 
     <template #footer>
-      <v-button variant="secondary" @click="emit('update:open', false)">关闭</v-button>
+      <div class="vs-members__footer">
+        <v-button
+          v-if="!auth.offlineMode"
+          variant="ghost"
+          icon="plus"
+          @click="
+            emit('update:open', false);
+            emit('open-join');
+          "
+        >
+          输入邀请码加入其他空间
+        </v-button>
+        <v-button variant="secondary" @click="emit('update:open', false)">关闭</v-button>
+      </div>
     </template>
   </v-modal>
 </template>
@@ -325,13 +413,25 @@ async function copyCode(code: string): Promise<void> {
 }
 
 .vs-members__select {
-  height: 34px;
-  padding: 0 8px;
-  border-radius: $radius-md;
-  border: 1px solid $color-border;
-  background: $color-bg-surface;
-  color: $color-text-primary;
-  font-size: 12.5px;
+  width: 112px;
+  flex-shrink: 0;
+}
+
+.vs-members__role-select {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.vs-members__invite-create {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vs-members__invite-code-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .vs-members__list,
@@ -423,5 +523,13 @@ async function copyCode(code: string): Promise<void> {
   font-size: 12.5px;
   color: $color-text-muted;
   text-align: center;
+}
+
+.vs-members__footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 </style>

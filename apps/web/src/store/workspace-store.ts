@@ -3,13 +3,16 @@ import { defineStore } from 'pinia';
 import {
   buildNodeBreadcrumbs,
   buildSidebarTree,
+  generateSpaceId,
   type INodeRecord,
   type IPresenceState,
+  type ISpacePlugin,
   type ITreeNodeItem,
   type IWorkspaceInvite,
   type IWorkspaceMember,
   type IWorkspaceSummary,
   type NodeKindType,
+  type SpaceWorkspaceRoleType,
 } from '@vork-stack/space-core';
 import {
   VorkSpaceTransport,
@@ -128,6 +131,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const activeNodeId = ref<string | null>(null);
   const members = ref<IWorkspaceMember[]>([]);
   const invites = ref<IWorkspaceInvite[]>([]);
+  const plugins = ref<ISpacePlugin[]>([]);
+  const activeView = ref<'node' | 'ai-assistant'>('node');
   const presence = ref<IPresenceState[]>([]);
   const syncStatus = ref<ISyncEngineStatus>(engine.value.getStatus());
   const initializing = ref(false);
@@ -140,16 +145,24 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     () => workspaces.value.find((w) => w.id === activeWorkspaceId.value) ?? null,
   );
 
-  const currentMemberRole = computed<string>(() => {
+  function normalizeWorkspaceRole(role?: string | null): SpaceWorkspaceRoleType {
+    if (role === 'owner') return 'owner';
+    if (role === 'viewer') return 'viewer';
+    return 'editor';
+  }
+
+  const currentMemberRole = computed<SpaceWorkspaceRoleType>(() => {
     const uid = auth.user?.id;
     const found = uid ? members.value.find((m) => m.userId === uid) : null;
-    return found?.role ?? activeWorkspace.value?.role ?? 'member';
+    return normalizeWorkspaceRole(found?.role ?? activeWorkspace.value?.role);
   });
 
+  const canEdit = computed<boolean>(() => auth.offlineMode || currentMemberRole.value !== 'viewer');
+
+  const isReadonly = computed<boolean>(() => !canEdit.value);
+
   const canManageMembers = computed<boolean>(
-    () =>
-      !auth.offlineMode &&
-      (currentMemberRole.value === 'owner' || currentMemberRole.value === 'admin'),
+    () => !auth.offlineMode && currentMemberRole.value === 'owner',
   );
 
   const currentUserColor = computed<string>(() => {
@@ -168,11 +181,27 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     buildNodeBreadcrumbs(nodes.value, activeNodeId.value),
   );
 
-  async function refreshLocalState(): Promise<void> {
+  async function refreshLocalState(preferredNodeId?: string | null): Promise<void> {
     nodes.value = await engine.value.getNodes();
     members.value = engine.value.getMembers();
     presence.value = engine.value.getPresence();
     syncStatus.value = engine.value.getStatus();
+
+    const uid = auth.user?.id;
+    if (uid && activeWorkspaceId.value) {
+      const selfMember = members.value.find((m) => m.userId === uid);
+      if (selfMember) {
+        const nextRole = normalizeWorkspaceRole(selfMember.role);
+        workspaces.value = workspaces.value.map((w) =>
+          w.id === activeWorkspaceId.value && w.role !== nextRole ? { ...w, role: nextRole } : w,
+        );
+      }
+    }
+
+    if (preferredNodeId && nodes.value.some((n) => n.id === preferredNodeId)) {
+      activeNodeId.value = preferredNodeId;
+      return;
+    }
 
     if (!activeNodeId.value || !nodes.value.some((n) => n.id === activeNodeId.value)) {
       const firstPage = nodes.value.find((n) => n.type === 'page') ?? nodes.value[0] ?? null;
@@ -199,7 +228,10 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     }, 15_000);
   }
 
-  async function bootstrap(): Promise<void> {
+  async function bootstrap(
+    targetWorkspaceId?: string | null,
+    targetNodeId?: string | null,
+  ): Promise<void> {
     initializing.value = true;
     bindEngineListeners();
 
@@ -222,28 +254,35 @@ export const useWorkspaceStore = defineStore('workspace', () => {
         ];
         const existing = await engine.value.store.getNodes(OFFLINE_DEMO_WORKSPACE_ID);
         if (existing.length === 0) {
-          await engine.value.store.upsertNodes(createOfflineStarterNodes(OFFLINE_DEMO_WORKSPACE_ID));
+          await engine.value.store.upsertNodes(
+            createOfflineStarterNodes(OFFLINE_DEMO_WORKSPACE_ID),
+          );
         }
-        await switchWorkspace(OFFLINE_DEMO_WORKSPACE_ID);
+        await switchWorkspace(OFFLINE_DEMO_WORKSPACE_ID, targetNodeId);
         return;
       }
 
       const list = await transport.listWorkspaces();
       workspaces.value = list;
-      if (list[0]) {
-        await switchWorkspace(list[0].id);
+      const matched = targetWorkspaceId ? list.find((w) => w.id === targetWorkspaceId) : undefined;
+      const target = matched ?? list[0];
+      if (target) {
+        await switchWorkspace(target.id, matched ? targetNodeId : null);
       }
     } finally {
       initializing.value = false;
     }
   }
 
-  async function switchWorkspace(workspaceId: string): Promise<void> {
+  async function switchWorkspace(workspaceId: string, targetNodeId?: string | null): Promise<void> {
     activeWorkspaceId.value = workspaceId;
     activeNodeId.value = null;
+    activeView.value = 'node';
     invites.value = [];
+    plugins.value = [];
     await engine.value.connectWorkspace(workspaceId, !auth.offlineMode);
-    await refreshLocalState();
+    await refreshLocalState(targetNodeId);
+    void loadPlugins();
     startAwarenessHeartbeat();
     if (!auth.offlineMode) {
       void engine.value.sendAwareness(activeNodeId.value, 'online');
@@ -270,10 +309,17 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   async function addMemberByIdentifier(
     identifier: string,
-    role: 'admin' | 'member' = 'member',
+    role: 'editor' | 'viewer' = 'editor',
   ): Promise<void> {
     if (!activeWorkspaceId.value || auth.offlineMode) return;
     const nextMembers = await transport.addMember(activeWorkspaceId.value, { identifier, role });
+    engine.value.setMembers(nextMembers);
+    members.value = nextMembers;
+  }
+
+  async function updateMemberRole(userId: number, role: 'editor' | 'viewer'): Promise<void> {
+    if (!activeWorkspaceId.value || auth.offlineMode) return;
+    const nextMembers = await transport.updateMemberRole(activeWorkspaceId.value, userId, role);
     engine.value.setMembers(nextMembers);
     members.value = nextMembers;
   }
@@ -296,7 +342,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function createWorkspaceInvite(options?: {
-    role?: 'admin' | 'member';
+    role?: 'editor' | 'viewer';
     maxUses?: number;
     expiresInHours?: number;
   }): Promise<IWorkspaceInvite> {
@@ -316,7 +362,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
 
   async function joinWorkspaceByInvite(code: string): Promise<IWorkspaceSummary> {
     if (auth.offlineMode) {
-      throw new Error('请先登录 Vork Server 账号再通过邀请码加入工作区');
+      throw new Error('请先登录账号再通过邀请码加入工作区');
     }
     const joined = await transport.joinByInvite(code);
     workspaces.value = [joined, ...workspaces.value.filter((w) => w.id !== joined.id)];
@@ -324,7 +370,123 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     return joined;
   }
 
+  function getOfflinePluginsKey(workspaceId: string): string {
+    return `vork-space:offline-plugins:${workspaceId}`;
+  }
+
+  async function loadPlugins(): Promise<void> {
+    const wsId = activeWorkspaceId.value;
+    if (!wsId) {
+      plugins.value = [];
+      return;
+    }
+    if (auth.offlineMode) {
+      try {
+        const raw = localStorage.getItem(getOfflinePluginsKey(wsId));
+        plugins.value = raw ? (JSON.parse(raw) as ISpacePlugin[]) : [];
+      } catch {
+        plugins.value = [];
+      }
+      return;
+    }
+    try {
+      plugins.value = await transport.listPlugins(wsId);
+    } catch {
+      plugins.value = [];
+    }
+  }
+
+  async function createPlugin(input: {
+    name: string;
+    description?: string;
+    icon?: string;
+    htmlContent: string;
+    defaultHeight?: number;
+  }): Promise<ISpacePlugin> {
+    const wsId = activeWorkspaceId.value;
+    if (!wsId) throw new Error('未选择工作区');
+    if (isReadonly.value) throw new Error('当前工作区为仅浏览权限，无法上传插件');
+    if (auth.offlineMode) {
+      const now = new Date().toISOString();
+      const created: ISpacePlugin = {
+        id: generateSpaceId('plg'),
+        workspaceId: wsId,
+        name: input.name.trim(),
+        description: input.description?.trim() ?? '',
+        icon: input.icon?.trim() || 'code',
+        htmlContent: input.htmlContent,
+        defaultHeight: input.defaultHeight ?? 320,
+        createdBy: auth.user?.id ?? 1,
+        creatorName: auth.user?.displayName || '本地协作者',
+        createdAt: now,
+        updatedAt: now,
+      };
+      plugins.value = [created, ...plugins.value];
+      localStorage.setItem(getOfflinePluginsKey(wsId), JSON.stringify(plugins.value));
+      return created;
+    }
+    const created = await transport.createPlugin(wsId, input);
+    plugins.value = [created, ...plugins.value.filter((p) => p.id !== created.id)];
+    return created;
+  }
+
+  async function updatePlugin(
+    pluginId: string,
+    input: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      htmlContent?: string;
+      defaultHeight?: number;
+    },
+  ): Promise<ISpacePlugin> {
+    const wsId = activeWorkspaceId.value;
+    if (!wsId) throw new Error('未选择工作区');
+    if (isReadonly.value) throw new Error('当前工作区为仅浏览权限，无法修改插件');
+    if (auth.offlineMode) {
+      const now = new Date().toISOString();
+      let updated: ISpacePlugin | null = null;
+      plugins.value = plugins.value.map((p) => {
+        if (p.id !== pluginId) return p;
+        updated = {
+          ...p,
+          name: input.name?.trim() ?? p.name,
+          description: input.description?.trim() ?? p.description,
+          icon: input.icon?.trim() ?? p.icon,
+          htmlContent: input.htmlContent ?? p.htmlContent,
+          defaultHeight: input.defaultHeight ?? p.defaultHeight,
+          updatedAt: now,
+        };
+        return updated;
+      });
+      if (!updated) throw new Error('插件不存在');
+      localStorage.setItem(getOfflinePluginsKey(wsId), JSON.stringify(plugins.value));
+      return updated;
+    }
+    const saved = await transport.updatePlugin(wsId, pluginId, input);
+    plugins.value = plugins.value.map((p) => (p.id === pluginId ? saved : p));
+    return saved;
+  }
+
+  async function deletePlugin(pluginId: string): Promise<void> {
+    const wsId = activeWorkspaceId.value;
+    if (!wsId) return;
+    if (isReadonly.value) throw new Error('当前工作区为仅浏览权限，无法删除插件');
+    if (auth.offlineMode) {
+      plugins.value = plugins.value.filter((p) => p.id !== pluginId);
+      localStorage.setItem(getOfflinePluginsKey(wsId), JSON.stringify(plugins.value));
+      return;
+    }
+    await transport.deletePlugin(wsId, pluginId);
+    plugins.value = plugins.value.filter((p) => p.id !== pluginId);
+  }
+
+  function openAiAssistant(): void {
+    activeView.value = 'ai-assistant';
+  }
+
   function selectNode(nodeId: string): void {
+    activeView.value = 'node';
     activeNodeId.value = nodeId;
     if (!auth.offlineMode) {
       void engine.value.sendAwareness(nodeId, 'online');
@@ -337,6 +499,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     title: string;
     attributes?: Record<string, unknown>;
   }): Promise<INodeRecord> {
+    if (isReadonly.value) {
+      throw new Error('当前工作区为仅浏览权限，无法创建内容');
+    }
     const parent = input.parentId ? nodes.value.find((n) => n.id === input.parentId) : null;
     const created = await engine.value.createNode({
       parentId: input.parentId,
@@ -355,6 +520,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function renameNode(nodeId: string, title: string): Promise<void> {
+    if (isReadonly.value) {
+      throw new Error('当前工作区为仅浏览权限，无法重命名');
+    }
     await engine.value.updateNode({
       id: nodeId,
       title: title.trim() || '未命名',
@@ -364,6 +532,9 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   }
 
   async function removeNode(nodeId: string): Promise<void> {
+    if (isReadonly.value) {
+      throw new Error('当前工作区为仅浏览权限，无法删除内容');
+    }
     await engine.value.deleteNode(nodeId, auth.user?.id ?? 1);
     await refreshLocalState();
   }
@@ -384,6 +555,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     activeWorkspaceId,
     activeWorkspace,
     currentMemberRole,
+    canEdit,
+    isReadonly,
     canManageMembers,
     currentUserColor,
     nodes,
@@ -393,6 +566,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     breadcrumbs,
     members,
     invites,
+    plugins,
+    activeView,
     presence,
     syncStatus,
     initializing,
@@ -400,7 +575,13 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     switchWorkspace,
     createWorkspace,
     loadInvites,
+    loadPlugins,
+    createPlugin,
+    updatePlugin,
+    deletePlugin,
+    openAiAssistant,
     addMemberByIdentifier,
+    updateMemberRole,
     removeWorkspaceMember,
     createWorkspaceInvite,
     revokeWorkspaceInvite,

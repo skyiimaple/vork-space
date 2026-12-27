@@ -4,6 +4,7 @@ import type {
   IDocumentUpdateEntry,
   INodeRecord,
   IPresenceState,
+  ISpacePlugin,
   ISyncCursor,
   IWorkspaceInvite,
   IWorkspaceMember,
@@ -118,11 +119,23 @@ export class VorkSpaceTransport {
 
   async addMember(
     workspaceId: string,
-    input: { identifier: string; role?: 'admin' | 'member' },
+    input: { identifier: string; role?: 'editor' | 'viewer' },
   ): Promise<IWorkspaceMember[]> {
     const res = await this.http.post<IApiEnvelope<IWorkspaceMember[]>>(
       `/space/workspaces/${encodeURIComponent(workspaceId)}/members`,
       input,
+    );
+    return unwrap(res.data);
+  }
+
+  async updateMemberRole(
+    workspaceId: string,
+    userId: number,
+    role: 'editor' | 'viewer',
+  ): Promise<IWorkspaceMember[]> {
+    const res = await this.http.patch<IApiEnvelope<IWorkspaceMember[]>>(
+      `/space/workspaces/${encodeURIComponent(workspaceId)}/members/${encodeURIComponent(String(userId))}`,
+      { role },
     );
     return unwrap(res.data);
   }
@@ -142,7 +155,7 @@ export class VorkSpaceTransport {
 
   async createInvite(
     workspaceId: string,
-    input?: { role?: 'admin' | 'member'; maxUses?: number; expiresInHours?: number },
+    input?: { role?: 'editor' | 'viewer'; maxUses?: number; expiresInHours?: number },
   ): Promise<IWorkspaceInvite> {
     const res = await this.http.post<IApiEnvelope<IWorkspaceInvite>>(
       `/space/workspaces/${encodeURIComponent(workspaceId)}/invites`,
@@ -162,6 +175,54 @@ export class VorkSpaceTransport {
       `/space/invites/${encodeURIComponent(code.trim())}/join`,
     );
     return unwrap(res.data);
+  }
+
+  async listPlugins(workspaceId: string): Promise<ISpacePlugin[]> {
+    const res = await this.http.get<IApiEnvelope<ISpacePlugin[]>>(
+      `/space/workspaces/${encodeURIComponent(workspaceId)}/plugins`,
+    );
+    return unwrap(res.data);
+  }
+
+  async createPlugin(
+    workspaceId: string,
+    input: {
+      name: string;
+      description?: string;
+      icon?: string;
+      htmlContent: string;
+      defaultHeight?: number;
+    },
+  ): Promise<ISpacePlugin> {
+    const res = await this.http.post<IApiEnvelope<ISpacePlugin>>(
+      `/space/workspaces/${encodeURIComponent(workspaceId)}/plugins`,
+      input,
+    );
+    return unwrap(res.data);
+  }
+
+  async updatePlugin(
+    workspaceId: string,
+    pluginId: string,
+    input: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      htmlContent?: string;
+      defaultHeight?: number;
+    },
+  ): Promise<ISpacePlugin> {
+    const res = await this.http.patch<IApiEnvelope<ISpacePlugin>>(
+      `/space/workspaces/${encodeURIComponent(workspaceId)}/plugins/${encodeURIComponent(pluginId)}`,
+      input,
+    );
+    return unwrap(res.data);
+  }
+
+  async deletePlugin(workspaceId: string, pluginId: string): Promise<void> {
+    await this.http.delete(
+      `/space/workspaces/${encodeURIComponent(workspaceId)}/plugins/${encodeURIComponent(pluginId)}`,
+    );
   }
 
   async getDocument(workspaceId: string, documentId: string): Promise<IDocumentSnapshot> {

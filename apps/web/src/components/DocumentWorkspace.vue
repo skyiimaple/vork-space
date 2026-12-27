@@ -1,7 +1,22 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
-import { VBadge, VButton, VIcon, VSkeleton } from 'vork-ui';
-import { CollaborativeEditor } from '@vork-stack/space-editor';
+import {
+  VBadge,
+  VButton,
+  VDropdown,
+  VIcon,
+  VSkeleton,
+  useToast,
+  type VDropdownItem,
+} from 'vork-ui';
+import {
+  CollaborativeEditor,
+  downloadTextFile,
+  exportDocumentToHtml,
+  exportDocumentToMarkdown,
+  printHtmlDocument,
+  sanitizeExportFilename,
+} from '@vork-stack/space-editor';
 import type { INodeRecord } from '@vork-stack/space-core';
 import { useAuthStore } from '@/store/auth-store';
 import { useWorkspaceStore } from '@/store/workspace-store';
@@ -18,7 +33,16 @@ const emit = defineEmits<{
 
 const auth = useAuthStore();
 const workspaceStore = useWorkspaceStore();
+const toast = useToast();
 const editorRef = ref<InstanceType<typeof CollaborativeEditor> | null>(null);
+
+const exportMenuItems: readonly VDropdownItem[] = [
+  { key: 'markdown', label: '导出 Markdown (.md)', icon: 'file-text' },
+  { key: 'html', label: '导出独立 HTML (.html)', icon: 'code' },
+  { key: 'pdf', label: '打印 / 导出 PDF', icon: 'printer' },
+  { key: 'sep', separator: true },
+  { key: 'copy-md', label: '复制为 Markdown（适配飞书/公众号）', icon: 'copy' },
+];
 const titleDraft = ref(props.node.title);
 const initialUpdates = ref<string[]>([]);
 const initialAwarenessFrames = ref<string[]>([]);
@@ -30,9 +54,18 @@ const editorUser = computed(() => ({
 }));
 
 const activePeerCount = computed<number>(() => {
-  return workspaceStore.presence.filter(
-    (p) => p.activeNodeId === props.node.id && p.clientId !== workspaceStore.engine.clientId,
-  ).length;
+  const selfUserId = auth.user?.id;
+  const peerUserIds = new Set<number>();
+  for (const p of workspaceStore.presence) {
+    if (
+      p.activeNodeId === props.node.id &&
+      p.clientId !== workspaceStore.engine.clientId &&
+      (selfUserId === undefined || p.userId !== selfUserId)
+    ) {
+      peerUserIds.add(p.userId);
+    }
+  }
+  return peerUserIds.size;
 });
 
 const childPages = computed<INodeRecord[]>(() =>
@@ -113,6 +146,48 @@ function handleLocalDocUpdate(payload: {
 function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64: string }): void {
   void workspaceStore.engine.sendYjsAwareness(payload.documentId, payload.updateBase64);
 }
+
+async function handleExportAction(key: string): Promise<void> {
+  const editorInstance = editorRef.value?.editor;
+  if (!editorInstance) {
+    toast.warning('文档正在加载，请稍后再试');
+    return;
+  }
+  const title = titleDraft.value.trim() || props.node.title || '未命名文档';
+  const exportOptions = {
+    title,
+    updatedAt: updatedLabel.value,
+    contentJson: editorInstance.getJSON() as Record<string, unknown>,
+    plugins: workspaceStore.plugins,
+  };
+
+  if (key === 'markdown') {
+    const markdown = exportDocumentToMarkdown(exportOptions);
+    downloadTextFile(sanitizeExportFilename(title, '.md'), markdown, 'text/markdown');
+    toast.success('已导出 Markdown 文件');
+    return;
+  }
+  if (key === 'html') {
+    const html = exportDocumentToHtml(exportOptions);
+    downloadTextFile(sanitizeExportFilename(title, '.html'), html, 'text/html');
+    toast.success('已导出独立 HTML 文件');
+    return;
+  }
+  if (key === 'pdf') {
+    const html = exportDocumentToHtml(exportOptions);
+    printHtmlDocument(html);
+    return;
+  }
+  if (key === 'copy-md') {
+    const markdown = exportDocumentToMarkdown(exportOptions);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      toast.success('已复制 Markdown，可直接粘贴或导入飞书');
+    } catch {
+      toast.error('复制失败，请检查浏览器剪贴板权限');
+    }
+  }
+}
 </script>
 
 <template>
@@ -124,17 +199,20 @@ function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64:
         class="vs-doc__title-input"
         placeholder="未命名文档"
         aria-label="文档标题"
+        :readonly="workspaceStore.isReadonly"
         @blur="handleTitleCommit"
         @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
       />
 
       <div class="vs-doc__meta">
-        <v-badge tone="default">CRDT 实时协同</v-badge>
+        <v-badge v-if="workspaceStore.isReadonly" tone="warning" dot>仅浏览（只读）</v-badge>
+        <v-badge v-else tone="default">CRDT 实时协同</v-badge>
         <v-badge v-if="activePeerCount > 0" tone="accent" dot>
           另有 {{ activePeerCount }} 人正在编辑
         </v-badge>
         <span v-if="updatedLabel" class="vs-doc__time">更新于 {{ updatedLabel }}</span>
         <v-button
+          v-if="workspaceStore.canEdit"
           variant="ghost"
           size="sm"
           icon="file-plus"
@@ -142,6 +220,13 @@ function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64:
         >
           添加子页面
         </v-button>
+        <v-dropdown :items="exportMenuItems" @select="handleExportAction">
+          <template #trigger>
+            <v-button variant="ghost" size="sm" icon="download" :disabled="loadingDoc">
+              导出
+            </v-button>
+          </template>
+        </v-dropdown>
       </div>
     </header>
 
@@ -171,6 +256,8 @@ function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64:
         :initial-updates="initialUpdates"
         :initial-awareness-frames="initialAwarenessFrames"
         :user="editorUser"
+        :readonly="workspaceStore.isReadonly"
+        :plugins="workspaceStore.plugins"
         @local-update="handleLocalDocUpdate"
         @local-awareness-update="handleLocalAwarenessUpdate"
         @create-subpage="emit('create-subpage', node.id)"
@@ -193,7 +280,7 @@ function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64:
   flex-direction: column;
   gap: 12px;
   padding-bottom: 18px;
-  margin-bottom: 22px;
+  margin-bottom: 10px;
   border-bottom: 1px solid $color-border-subtle;
 }
 

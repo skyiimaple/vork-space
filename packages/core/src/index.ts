@@ -12,6 +12,8 @@ export const NODE_TYPES = [
 
 export type NodeKindType = (typeof NODE_TYPES)[number];
 
+export type SpaceWorkspaceRoleType = 'owner' | 'editor' | 'viewer';
+
 export interface IWorkspaceSummary {
   id: string;
   name: string;
@@ -38,13 +40,27 @@ export interface IWorkspaceMember {
 export interface IWorkspaceInvite {
   code: string;
   workspaceId: string;
-  role: 'admin' | 'member';
+  role: 'editor' | 'viewer';
   createdBy: number;
   creatorName: string;
   maxUses: number;
   usedCount: number;
   expiresAt: string | null;
   createdAt: string;
+}
+
+export interface ISpacePlugin {
+  id: string;
+  workspaceId: string;
+  name: string;
+  description: string;
+  icon: string;
+  htmlContent: string;
+  defaultHeight: number;
+  createdBy: number;
+  creatorName: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IYjsAwarenessFrame {

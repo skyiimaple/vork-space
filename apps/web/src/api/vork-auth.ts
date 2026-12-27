@@ -14,6 +14,16 @@ export interface ILoginResult {
   user: IVorkUser;
 }
 
+export interface IRegisterPayload {
+  username: string;
+  displayName: string;
+  password: string;
+}
+
+export interface IAuthSetupStatus {
+  registrationOpen: boolean;
+}
+
 interface IEnvelope<T> {
   data?: T;
 }
@@ -28,6 +38,16 @@ function unwrap<T>(payload: IEnvelope<T> | T): T {
     return payload.data;
   }
   return payload as T;
+}
+
+export async function fetchAuthSetup(): Promise<IAuthSetupStatus> {
+  const res = await authHttp.get<IEnvelope<IAuthSetupStatus>>('/auth/setup');
+  return unwrap(res.data);
+}
+
+export async function registerVork(payload: IRegisterPayload): Promise<IVorkUser> {
+  const res = await authHttp.post<IEnvelope<IVorkUser>>('/auth/register-member', payload);
+  return unwrap(res.data);
 }
 
 export async function loginVork(username: string, password: string): Promise<ILoginResult> {

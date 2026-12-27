@@ -41,12 +41,18 @@ const breadcrumbItems = computed<VBreadcrumbItem[]>(() => {
 
 const presenceAvatars = computed<VAvatarItem[]>(() => {
   if (workspaceStore.presence.length > 0) {
-    return workspaceStore.presence.map((p) => ({
-      id: p.clientId,
-      name: p.displayName,
-      color: p.color,
-      status: p.status,
-    }));
+    const dedup = new Map<number, VAvatarItem>();
+    for (const p of workspaceStore.presence) {
+      if (!dedup.has(p.userId)) {
+        dedup.set(p.userId, {
+          id: String(p.userId),
+          name: p.displayName,
+          color: p.color,
+          status: p.status,
+        });
+      }
+    }
+    return Array.from(dedup.values());
   }
   return [
     {
@@ -92,6 +98,7 @@ function handleBreadcrumbSelect(item: VBreadcrumbItem): void {
 
     <template #right>
       <div class="vs-topbar__right">
+        <v-badge v-if="workspaceStore.isReadonly" tone="warning">仅浏览</v-badge>
         <v-badge :tone="syncBadge.tone" dot>{{ syncBadge.label }}</v-badge>
         <button
           type="button"
@@ -102,9 +109,15 @@ function handleBreadcrumbSelect(item: VBreadcrumbItem): void {
           <v-avatar-group :items="presenceAvatars" :max="4" size="xs" />
         </button>
         <v-button variant="secondary" size="sm" icon="users" @click="emit('open-members')">
-          邀请 ({{ workspaceStore.members.length || 1 }})
+          成员 ({{ workspaceStore.members.length || 1 }})
         </v-button>
-        <v-button variant="primary" size="sm" icon="plus" @click="emit('create-page')">
+        <v-button
+          v-if="workspaceStore.canEdit"
+          variant="primary"
+          size="sm"
+          icon="plus"
+          @click="emit('create-page')"
+        >
           新建文档
         </v-button>
         <v-theme-toggle />
