@@ -96,6 +96,11 @@ function serializeInlineMarkdown(nodes?: ITiptapNode[]): string {
   return nodes
     .map((node) => {
       if (node.type === 'hardBreak') return '  \n';
+      if (node.type === 'image') {
+        const src = String(node.attrs?.src ?? '').trim();
+        const alt = String(node.attrs?.alt ?? '').trim();
+        return src ? `![${alt}](${src})` : '';
+      }
       if (node.type === 'text') {
         let text = node.text ?? '';
         const marks = node.marks ?? [];
@@ -242,6 +247,15 @@ function serializeBlocksMarkdown(
         break;
       }
 
+      case 'image': {
+        const src = String(node.attrs?.src ?? '').trim();
+        const alt = String(node.attrs?.alt ?? '').trim();
+        if (src) {
+          blocks.push(`${indent}![${alt}](${src})`);
+        }
+        break;
+      }
+
       case 'table': {
         const tableMd = serializeTableMarkdown(node);
         if (tableMd) blocks.push(tableMd);
@@ -370,6 +384,11 @@ function serializeInlineHtml(nodes?: ITiptapNode[]): string {
   return nodes
     .map((node) => {
       if (node.type === 'hardBreak') return '<br>';
+      if (node.type === 'image') {
+        const src = escapeHtml(String(node.attrs?.src ?? '').trim());
+        const alt = escapeHtml(String(node.attrs?.alt ?? '').trim());
+        return src ? `<img class="vs-exp-image" src="${src}" alt="${alt}" />` : '';
+      }
       if (node.type === 'text') {
         let html = escapeHtml(node.text ?? '');
         const marks = node.marks ?? [];
@@ -449,6 +468,13 @@ function serializeBlocksHtml(
         }
         case 'horizontalRule': {
           return '<hr />';
+        }
+        case 'image': {
+          const src = escapeHtml(String(node.attrs?.src ?? '').trim());
+          const alt = escapeHtml(String(node.attrs?.alt ?? '').trim());
+          return src
+            ? `<figure class="vs-exp-figure"><img class="vs-exp-image" src="${src}" alt="${alt}" /></figure>`
+            : '';
         }
         case 'table': {
           const rows = (node.content ?? [])
@@ -609,6 +635,8 @@ export function exportDocumentToHtml(options: IDocumentExportOptions): string {
     }
     pre code { padding: 0; background: transparent; }
     hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .vs-exp-figure { margin: 14px 0; }
+    .vs-exp-image { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); }
     .vs-exp-task-list { list-style: none; padding-left: 2px; }
     .vs-exp-task { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0; }
     .vs-exp-task input { margin-top: 6px; accent-color: var(--accent); }

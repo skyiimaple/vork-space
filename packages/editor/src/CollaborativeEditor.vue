@@ -22,12 +22,15 @@ import {
   VorkPluginExtension,
   type IEditorSpacePlugin,
 } from './extensions/vork-plugin-extension';
+import { SpaceImageExtension } from './extensions/space-image-extension';
 import { VorkWidgetExtension } from './extensions/vork-widget-extension';
 
 export interface ICollaborationUserInfo {
   name: string;
   color: string;
 }
+
+export type EditorImageUploader = (file: File) => Promise<{ url: string; alt?: string } | null>;
 
 export interface ICollaborativeEditorProps {
   documentId: string;
@@ -37,6 +40,7 @@ export interface ICollaborativeEditorProps {
   placeholder?: string;
   readonly?: boolean;
   plugins?: readonly IEditorSpacePlugin[];
+  uploadImage?: EditorImageUploader;
 }
 
 const props = withDefaults(defineProps<ICollaborativeEditorProps>(), {
@@ -201,6 +205,7 @@ function initEditor(): void {
       TableRow,
       TableHeader,
       TableCell,
+      SpaceImageExtension,
       VorkWidgetExtension,
       VorkContainerExtension,
       VorkPluginExtension,
@@ -215,6 +220,26 @@ function initEditor(): void {
           return true;
         }
         return false;
+      },
+      handlePaste: (_view, event) => {
+        if (props.readonly || !props.uploadImage) return false;
+        const files = Array.from(event.clipboardData?.files ?? []).filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void uploadAndInsertImages(instance, files);
+        return true;
+      },
+      handleDrop: (_view, event) => {
+        if (props.readonly || !props.uploadImage) return false;
+        const files = Array.from(event.dataTransfer?.files ?? []).filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        void uploadAndInsertImages(instance, files);
+        return true;
       },
     },
     onUpdate: ({ editor: ed }) => {
@@ -246,6 +271,25 @@ function initEditor(): void {
   });
 
   editor.value = instance;
+}
+
+async function uploadAndInsertImages(targetEditor: Editor, files: readonly File[]): Promise<void> {
+  const uploader = props.uploadImage;
+  if (!uploader) return;
+  for (const file of files) {
+    try {
+      const result = await uploader(file);
+      if (result?.url && !targetEditor.isDestroyed) {
+        targetEditor
+          .chain()
+          .focus()
+          .setSpaceImage({ src: result.url, alt: result.alt ?? file.name })
+          .run();
+      }
+    } catch {
+      // 错误提示由调用方 uploader 自行通过 toast 呈现
+    }
+  }
 }
 
 function applyRemoteUpdates(updatesBase64: readonly string[]): void {
@@ -478,6 +522,21 @@ defineExpose({ applyRemoteUpdates, applyRemoteAwarenessUpdate, editor });
   border: none;
   border-top: 1px solid var(--vk-border);
   margin: 14px 0;
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror img.vs-editor-image) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px 0;
+  border-radius: var(--vk-radius-md);
+  border: 1px solid var(--vk-border);
+  background: var(--vk-bg-elevated);
+}
+
+.vs-collab-editor__body :deep(.vs-prosemirror img.vs-editor-image.ProseMirror-selectednode) {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 2px;
 }
 
 /* 原生协同表格样式（支持列宽拖拽与多选单元格高亮） */

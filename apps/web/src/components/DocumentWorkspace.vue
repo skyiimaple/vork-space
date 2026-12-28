@@ -18,6 +18,7 @@ import {
   sanitizeExportFilename,
 } from '@vork-stack/space-editor';
 import type { INodeRecord } from '@vork-stack/space-core';
+import { uploadSpaceImage } from '@/api/space-assets';
 import { useAuthStore } from '@/store/auth-store';
 import { useWorkspaceStore } from '@/store/workspace-store';
 
@@ -147,6 +148,35 @@ function handleLocalAwarenessUpdate(payload: { documentId: string; updateBase64:
   void workspaceStore.engine.sendYjsAwareness(payload.documentId, payload.updateBase64);
 }
 
+async function handleUploadImage(file: File): Promise<{ url: string; alt?: string } | null> {
+  if (workspaceStore.isReadonly) {
+    toast.warning('当前文档为只读状态，无法插入图片');
+    return null;
+  }
+  if (!auth.token || auth.offlineMode) {
+    toast.warning('离线演示模式下无法上传图片，请先登录工作区');
+    return null;
+  }
+  const workspaceId = workspaceStore.activeWorkspaceId;
+  if (!workspaceId) {
+    toast.error('未选中工作区，无法上传图片');
+    return null;
+  }
+  try {
+    const uploaded = await uploadSpaceImage({
+      workspaceId,
+      documentId: props.node.id,
+      file,
+      token: auth.token,
+    });
+    return { url: uploaded.url, alt: uploaded.originalName || file.name };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '图片上传失败';
+    toast.error(msg);
+    return null;
+  }
+}
+
 async function handleExportAction(key: string): Promise<void> {
   const editorInstance = editorRef.value?.editor;
   if (!editorInstance) {
@@ -258,6 +288,7 @@ async function handleExportAction(key: string): Promise<void> {
         :user="editorUser"
         :readonly="workspaceStore.isReadonly"
         :plugins="workspaceStore.plugins"
+        :upload-image="handleUploadImage"
         @local-update="handleLocalDocUpdate"
         @local-awareness-update="handleLocalAwarenessUpdate"
         @create-subpage="emit('create-subpage', node.id)"

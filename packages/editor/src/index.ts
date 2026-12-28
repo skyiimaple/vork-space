@@ -14,6 +14,7 @@ export { default as VorkWidgetNodeView } from './VorkWidgetNodeView.vue';
 export { default as VorkContainerNodeView } from './VorkContainerNodeView.vue';
 export { default as VorkPluginNodeView } from './VorkPluginNodeView.vue';
 export { VorkWidgetExtension, type IVorkWidgetAttrs } from './extensions/vork-widget-extension';
+export { SpaceImageExtension, type ISpaceImageAttrs } from './extensions/space-image-extension';
 export {
   VorkContainerExtension,
   type IVorkContainerAttrs,
